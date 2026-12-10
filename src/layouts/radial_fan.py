@@ -196,6 +196,8 @@ class _FanWidget(Gtk.Widget):
             return
         self._selection = self._front
         self._update_accessible_summary()
+        if self.on_focus is not None:
+            self.on_focus(self._paths[self._front])
         self.emit_selection()
 
     @staticmethod

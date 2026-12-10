@@ -211,6 +211,8 @@ class MasonryGridLayout(WallLayout):
 
     def _on_selection_changed(self, selection, position, n_items):
         selected_item = selection.get_selected_item()
+        if selected_item is not None:
+            self.emit_focused_path(selected_item.path)
         for item_id, card in self._live_widgets.items():
             card.set_selected(
                 selected_item is not None and selected_item.item_id == item_id
