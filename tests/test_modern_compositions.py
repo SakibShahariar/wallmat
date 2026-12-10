@@ -43,5 +43,5 @@ def test_compositions_keep_focus_and_selection_separate():
     assert '"wallpaper-selected"' in source
     assert "ThumbnailLoader" in source
     assert "draw_texture_cover" in source
-    # The composition canvas must not paint a full-window opaque background.
-    assert "snapshot.append_color" not in source
+    # Only a translucent per-card loading placeholder is painted before decode.
+    assert "rgba(128,128,128,0.18)" in source
