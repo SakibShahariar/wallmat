@@ -682,6 +682,11 @@ class RuntimeWiringTests(unittest.TestCase):
         window = (SRC / "window.py").read_text(encoding="utf-8")
         self.assertIn('layout.connect("wallpaper-focused", self._on_wallpaper_focused)', window)
         self.assertIn("def _on_wallpaper_focused", window)
+        focus_handler = window.split("def _on_wallpaper_focused", 1)[1].split(
+            "def _on_wallpaper_selected", 1
+        )[0]
+        self.assertIn("self._ambient_background.set_wallpaper(path)", focus_handler)
+        self.assertNotIn("if not self._plain", focus_handler)
         selected = window.split("def _on_wallpaper_selected", 1)[1].split(
             "def _restore_applied_history", 1
         )[0]
