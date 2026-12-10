@@ -202,6 +202,16 @@ class WallmatSettingsApp(Adw.Application):
 
         page.add(display)
 
+        interface = Adw.PreferencesGroup()
+        interface.set_title("Interface")
+        help_text = Adw.SwitchRow()
+        help_text.set_title("Show help text")
+        help_text.set_subtitle("Show brief browsing tips beneath gallery layouts")
+        help_text.set_active(self.preference.get_boolean("show-help-text", True))
+        help_text.connect("notify::active", self._on_show_help_text)
+        interface.add(help_text)
+        page.add(interface)
+
         service = Adw.PreferencesGroup()
         service.set_title("Background service")
         service.set_description(
@@ -435,6 +445,9 @@ class WallmatSettingsApp(Adw.Application):
 
     def _on_seamless(self, row, _pspec):
         self.preference.set_boolean("seamless-mode", row.get_active())
+
+    def _on_show_help_text(self, row, _pspec):
+        self.preference.set_boolean("show-help-text", row.get_active())
 
     def _on_seamless_backdrop(self, row, _pspec):
         self.preference.set_string("seamless-backdrop",
