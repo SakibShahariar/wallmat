@@ -127,6 +127,9 @@ The first ambient-background foundation is now implemented on `main`:
 - [x] Use a subtle selection crossfade and cache the blurred GSK render nodes so the blur node is not rebuilt on each animation frame.
 - [x] Fall back to a theme surface and suppress decorative imagery in high-contrast mode.
 - [x] Respect the GNOME animations preference and skip transitions when reduced motion is enabled.
+- [x] Avoid retaining the ambient widget through the process-wide Adw style manager.
+- [x] Clear the previous ambient image if a new image fails to decode, rather than leaving a stale wallpaper behind.
+- [x] Ensure the ambient overlay expands with the gallery stack.
 - [x] Add dependency-light unit tests for request ordering and stale-result invalidation.
 
 Implementation commits: [`b96ba51`](https://github.com/SakibShahariar/wallmat/commit/b96ba510c2b1a3425068ea3d36f21927c696eddb), [`ecc260d`](https://github.com/SakibShahariar/wallmat/commit/ecc260d71de3fd1a9a157688de32047dac34fe62), and [`6e4acb6`](https://github.com/SakibShahariar/wallmat/commit/6e4acb64f9c4621e6af6c816da90142aad00903c). The ambient commits passed the repository's compile, unit-test and GSettings workflow.

@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `6e4acb64f9c4621e6af6c816da90142aad00903c`
+- Checkpoint SHA: `49f8cdd4280aefa4f72143e8887bb1c89cdf1bba`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-10; range `44ccd15262f9..6e4acb64f9c4621e6af6c816da90142aad00903c` (23 commits). All 23 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
+- Last reviewed: 2026-12-10; range `44ccd15262f9..49f8cdd4280aefa4f72143e8887bb1c89cdf1bba` (27 commits). All 27 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
 
 ## Initial baseline
 
@@ -448,3 +448,15 @@ All 23 commits after the previous checkpoint were matched to GitHub Actions runs
 - `6e4acb64f9c4621e6af6c816da90142aad00903c` — moved blur-node generation to a fixed 320×180 thumbnail-scale render node so resize and fade frames reuse it.
 
 The current checkpoint is `6e4acb64f9c4621e6af6c816da90142aad00903c`. This ledger update will itself be reviewed in the next incremental audit.
+
+
+## Follow-up range 2026-12-10: `6e4acb6`..`49f8cdd`
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `a52a9dddcd4e378eb1d83fa20770fde605b136b7` | `docs: clarify ambient rendering status and CI audit` | green | 2026-12-10 | [48499165562](https://github.com/SakibShahariar/wallmat/actions/runs/48499165562) |
+| `5091b780332b4a3655b54c25d5cf669ff5488ab3` | `fix(gallery): keep ambient gallery surface expanding` | green | 2026-12-10 | [48499193743](https://github.com/SakibShahariar/wallmat/actions/runs/48499193743) |
+| `f80adb3004f34631d83d8e85d726d447e5f9ed34` | `fix(gallery): avoid retaining closed ambient widgets` | green | 2026-12-10 | [48499222033](https://github.com/SakibShahariar/wallmat/actions/runs/48499222033) |
+| `49f8cdd4280aefa4f72143e8887bb1c89cdf1bba` | `fix(gallery): clear stale backdrop after thumbnail decode failure` | green | 2026-12-10 | [48499284160](https://github.com/SakibShahariar/wallmat/actions/runs/48499284160) |
+
+These follow-up changes make the ambient layer expand correctly, avoid a strong reference from the global Adw style manager, and clear the previous backdrop if the newly selected image fails to decode. The source-validation workflow passed for each commit.
