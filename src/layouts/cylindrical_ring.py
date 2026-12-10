@@ -88,6 +88,7 @@ class _RingWidget(Gtk.Widget):
         # watched (a toggle mid-session just needs a relaunch here).
         self._animations_enabled = get_animations_enabled()
         self._hovered = False
+        self.on_focus = None
         self._update_accessible_summary()
 
         # Accept both axes: many touchpads report vertical wheel gestures
@@ -180,6 +181,8 @@ class _RingWidget(Gtk.Widget):
         self._update_accessible_summary()
         self._target_center = float(self._focus)
         self._start_anim()
+        if self.on_focus is not None:
+            self.on_focus(self._paths[self._focus])
         if announce:
             say(f"Focus: {self._paths[self._focus]}")
 
@@ -242,6 +245,8 @@ class _RingWidget(Gtk.Widget):
             # emits wallpaper-selected. Enter commits whatever card the
             # user stopped on.
             self._focus = int(round(self._center_unit)) % len(self._paths)
+            if self.on_focus is not None:
+                self.on_focus(self._paths[self._focus])
         self.queue_draw()
         return True
 
@@ -381,6 +386,7 @@ class CylindricalRingLayout(WallLayout):
 
         self.ring = _RingWidget()
         self.ring.on_select = self._on_select
+        self.ring.on_focus = self.emit_focused_path
         outer.append(self.ring)
 
         hint = Gtk.Label(
@@ -398,12 +404,16 @@ class CylindricalRingLayout(WallLayout):
     def restore_position(self, index):
         self.ring._focus = index % max(1, len(self.ring._paths))
         self.ring.queue_draw()
+        if self.ring._paths:
+            self.emit_focused_path(self.ring._paths[self.ring._focus])
 
     def on_activate(self):
         self.ring.grab_focus()
 
     def _apply_wallpapers(self, paths: list[str]):
         self.ring.set_paths(paths)
+        if paths:
+            self.emit_focused_path(paths[self.ring._focus])
 
     def _on_select(self, path):
         self.emit("wallpaper-selected", path)

@@ -330,6 +330,7 @@ class StackedDeckLayout(WallLayout):
             return
         path = self._paths[self._deck_index % len(self._paths)]
         name = wallpaper_accessible_name(path)
+        self.emit_focused_path(path)
         self.deck.update_property(
             [Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION],
             [

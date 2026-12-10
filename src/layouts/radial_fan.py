@@ -93,6 +93,7 @@ class _FanWidget(Gtk.Widget):
         self._front = 0
         self._selection = 0  # path index last explicitly selected
         self._hovered = False
+        self.on_focus = None
         self._update_accessible_summary()
 
         scroll = Gtk.EventControllerScroll.new(
@@ -183,6 +184,8 @@ class _FanWidget(Gtk.Widget):
         self._front = (self._front + delta) % len(self._paths)
         self._update_accessible_summary()
         self.queue_draw()
+        if self.on_focus is not None:
+            self.on_focus(self._paths[self._front])
         if announce:
             say(f"Focus: {self._paths[self._front]}")
 
@@ -405,6 +408,7 @@ class RadialFanLayout(WallLayout):
 
         self.fan = _FanWidget()
         self.fan.on_select = self._on_select
+        self.fan.on_focus = self.emit_focused_path
         outer.append(self.fan)
 
         hint = Gtk.Label(label="Scroll or press ← / → to browse the fan; click a card to select")
@@ -420,12 +424,16 @@ class RadialFanLayout(WallLayout):
     def restore_position(self, index):
         self.fan._front = index % max(1, len(self.fan._paths))
         self.fan.queue_draw()
+        if self.fan._paths:
+            self.emit_focused_path(self.fan._paths[self.fan._front])
 
     def on_activate(self):
         self.fan.grab_focus()
 
     def _apply_wallpapers(self, paths: list[str]):
         self.fan.set_paths(paths)
+        if paths:
+            self.emit_focused_path(paths[self.fan._front])
 
     def _on_select(self, path):
         self.emit("wallpaper-selected", path)
