@@ -208,6 +208,7 @@ Before proposing a new feature or issue, check the source, README, [feature guid
 - **Async correctness:** cancellation must invalidate queued and already-running results; selection changes must not display stale ambient images.
 - **Accessibility:** meaningful accessible names/states, visible focus, keyboard navigation, high-contrast support and reduced-motion behavior are required.
 - **Privacy/consent:** local AI analysis is optional and local; remote catalogs are explicit user actions. Do not silently upload a user's wallpaper library.
+- **External processing:** do not copy arbitrary shell-command strings into the app. Optional processors must be explicit integrations launched with argument arrays (no shell interpretation), clear user consent, and visible failure handling.
 - **File safety:** preserve originals. Any generated or optimized file must have a predictable destination and must not overwrite source images by default.
 - **Fallbacks:** every optional integration must remain usable when its external service, executable, model or portal is unavailable.
 
