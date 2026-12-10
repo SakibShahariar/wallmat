@@ -49,28 +49,43 @@ class DesktopPreview(Gtk.Widget):
         my_generation = self._generation
 
         def decode_worker():
-            # Prefer the cached 480px WebP thumbnail: a full-resolution
-            # decode takes ~600ms, so rapid arrow navigation kept the
-            # preview showing an empty placeholder frame. Thumbnails
-            # decode in ~25ms.
-            source = path
+            # Paint a cached 480px preview immediately, then replace it with
+            # the source image. This keeps arrow navigation responsive without
+            # leaving the large Split-Screen surface permanently soft.
+            thumb = None
             try:
                 stat = os.stat(path)
                 key = f"{path}:{stat.st_mtime_ns}:{stat.st_size}:480"
                 digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
-                thumb = os.path.join(
+                candidate = os.path.join(
                     os.path.expanduser("~/.cache/wallpaper-chooser/thumbs"),
                     digest + ".webp",
                 )
-                if os.path.isfile(thumb):
-                    source = thumb
+                if os.path.isfile(candidate):
+                    thumb = candidate
             except OSError:
                 pass
+
+            if thumb is not None:
+                try:
+                    preview = GdkPixbuf.Pixbuf.new_from_file(thumb)
+                    GLib.idle_add(self._deliver, my_generation, preview)
+                except Exception:
+                    # A missing/corrupt preview must not prevent the source
+                    # image from being displayed at its full resolution.
+                    pass
+
+                # Rapid navigation can supersede this request while the
+                # thumbnail is being decoded. Avoid an unnecessary full-size
+                # decode when that has already happened.
+                if my_generation != self._generation:
+                    return
+
             try:
-                pixbuf = GdkPixbuf.Pixbuf.new_from_file(source)
+                full_resolution = GdkPixbuf.Pixbuf.new_from_file(path)
             except Exception:
-                pixbuf = None
-            GLib.idle_add(self._deliver, my_generation, pixbuf)
+                full_resolution = None
+            GLib.idle_add(self._deliver, my_generation, full_resolution)
 
         threading.Thread(target=decode_worker, daemon=True).start()
 
