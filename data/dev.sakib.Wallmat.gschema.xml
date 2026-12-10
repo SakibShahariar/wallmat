@@ -110,5 +110,10 @@
       <summary>Seamless mode backdrop</summary>
       <description>What the area around the wallpaper looks like in seamless mode: transparent or blurred.</description>
     </key>
+    <key name="show-help-text" type="b">
+      <default>true</default>
+      <summary>Show gallery help text</summary>
+      <description>Whether brief browsing tips are shown beneath gallery layouts.</description>
+    </key>
   </schema>
 </schemalist>
