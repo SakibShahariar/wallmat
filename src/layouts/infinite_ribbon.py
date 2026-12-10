@@ -182,7 +182,9 @@ class InfiniteRibbonLayout(WallLayout):
         self._focus = position
         self._scroll_to_index(position)
         if self.carousel.store.get_n_items() > position:
-            self.carousel.set_focus(self.carousel.store.get_item(position).item_id)
+            item = self.carousel.store.get_item(position)
+            self.carousel.set_focus(item.item_id)
+            self.emit_focused_path(item.path)
         if announce:
             item = self.carousel.store.get_item(position)
             say(f"Focus: {item.path}")
@@ -245,6 +247,7 @@ class InfiniteRibbonLayout(WallLayout):
                 return
             self._focus = position
             self.carousel.set_focus(item.item_id)
+            self.emit_focused_path(item.path)
 
     def _on_selected(self, carousel, path):
         self.emit("wallpaper-selected", path)

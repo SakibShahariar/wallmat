@@ -517,6 +517,7 @@ class ParallaxGalleryLayout(WallLayout):
         self._focus = position
         self._scroll_to_index(position)
         self._apply_focus_to_live()
+        item = self.fg_store.get_item(position)
+        self.emit_focused_path(item.path)
         if announce:
-            item = self.fg_store.get_item(position)
             say(f"Focus: {item.path}")
