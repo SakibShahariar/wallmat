@@ -106,11 +106,12 @@ class _CompositionCanvas(Gtk.Widget):
             hero_h = max(height * 0.56, height - 190)
             rects.append((gap, gap, width - 2 * gap, hero_h - gap, self.focus))
             strip_y = hero_h + gap
-            count = min(7, n)
-            thumb_w = (width - gap * (count + 1)) / count
-            start = max(0, min(self.focus - count // 2, n - count))
+            candidates = [index for index in range(n) if index != self.focus]
+            count = min(6, len(candidates))
+            thumb_w = (width - gap * (count + 1)) / max(1, count)
+            start = max(0, min(self.focus - count // 2, len(candidates) - count))
             for slot in range(count):
-                idx = start + slot
+                idx = candidates[start + slot]
                 rects.append((gap + slot * (thumb_w + gap), strip_y,
                               thumb_w, max(90, height - strip_y - gap), idx))
         elif self.mode == "editorial":
