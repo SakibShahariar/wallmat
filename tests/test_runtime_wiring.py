@@ -115,6 +115,18 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("seamless-mode", settings_src)
         self.assertIn("seamless-backdrop", settings_src)
 
+    def test_gallery_help_text_preference_wiring(self):
+        schema = (Path(__file__).resolve().parents[1] / "data"
+                  / "dev.sakib.Wallmat.gschema.xml").read_text(encoding="utf-8")
+        self.assertIn('name="show-help-text"', schema)
+        window = (SRC / "window.py").read_text(encoding="utf-8")
+        self.assertIn('SHOW_HELP_TEXT_KEY = "show-help-text"', window)
+        self.assertIn("self._preference.connect_changed(SHOW_HELP_TEXT_KEY, self._apply_hint_visibility)", window)
+        self.assertIn("hint.set_visible(show_help and not seamless)", window)
+        settings = (SRC / "settings.py").read_text(encoding="utf-8")
+        self.assertIn('help_text.set_title("Show help text")', settings)
+        self.assertIn("def _on_show_help_text", settings)
+
     def test_layout_selector_removed_with_keyboard_shortcuts(self):
         source = (SRC / "window.py").read_text(encoding="utf-8")
         self.assertNotIn("layout_selector", source)
