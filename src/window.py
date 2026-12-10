@@ -861,8 +861,8 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         action_row.set_margin_top(4)
         action_row.set_margin_bottom(8)
 
-        # Layout shortcuts stay available via Ctrl+1..Ctrl+8, and the folder
-        # action lives in the header menu instead of a separate bottom row.
+        # The first eight layouts retain Ctrl+1..Ctrl+8 shortcuts; all layouts
+        # are also available from the header menu gallery-layout submenu.
         self._layout_ids = list(LAYOUT_REGISTRY)
         self._layout_labels = [LAYOUT_REGISTRY[key].display_name
                                for key in self._layout_ids]
@@ -1045,6 +1045,19 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append(*add_command("open-settings", "Settings…",
                                  lambda *_a: self._on_open_settings(None)))
+        layout_menu = Gio.Menu()
+        for layout_id, layout_class in LAYOUT_REGISTRY.items():
+            action_name = f"layout-{layout_id.replace('_', '-')}"
+            layout_action = Gio.SimpleAction.new(action_name, None)
+            layout_action.connect(
+                "activate",
+                lambda *_args, selected_id=layout_id: self._switch_to(selected_id),
+            )
+            self.add_action(layout_action)
+            layout_menu.append(
+                layout_class.display_name, f"win.{action_name}"
+            )
+        menu.append_submenu("Gallery layout", layout_menu)
         menu.append_item(Gio.MenuItem.new(*add_toggle(
             "auto-rotate", "Auto-rotate", self.auto_rotate_toggle)))
         menu.append(*add_command("rotation-previous", "Previous",
