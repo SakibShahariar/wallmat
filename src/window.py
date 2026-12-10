@@ -2089,8 +2089,8 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         return GLib.SOURCE_REMOVE
 
     def _on_wallpaper_focused(self, layout, path):
-        if not self._plain:
-            self._ambient_background.set_wallpaper(path)
+        # Plain mode uses the same focused-wallpaper backdrop as gallery mode.
+        self._ambient_background.set_wallpaper(path)
 
     def _on_wallpaper_selected(self, layout, path):
         if self._plain:
