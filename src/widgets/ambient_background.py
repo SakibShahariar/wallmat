@@ -7,6 +7,7 @@ Only the current selection may update the widget; stale callbacks are ignored.
 """
 
 import os
+import weakref
 
 import gi
 
@@ -65,8 +66,18 @@ class AmbientBackground(Gtk.Widget):
 
         self._style_manager = Adw.StyleManager.get_default()
         self._high_contrast = self._style_manager.get_high_contrast()
+        # Adw.StyleManager is a process-wide singleton. Avoid registering a
+        # bound method directly, which would keep a closed window/widget
+        # alive for the lifetime of the application.
+        widget_ref = weakref.ref(self)
+
+        def on_style_manager_changed(manager, pspec):
+            widget = widget_ref()
+            if widget is not None:
+                widget._on_high_contrast_changed(manager, pspec)
+
         self._style_manager.connect(
-            "notify::high-contrast", self._on_high_contrast_changed
+            "notify::high-contrast", on_style_manager_changed
         )
 
         self._fallback_color = Gdk.RGBA()
