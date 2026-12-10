@@ -217,6 +217,9 @@ LAYOUT_REGISTRY = {
     "parallax_gallery": ParallaxGalleryLayout,
     "radial_fan": RadialFanLayout,
     "cylindrical_ring": CylindricalRingLayout,
+    "hero_gallery": HeroGalleryLayout,
+    "editorial_grid": EditorialGridLayout,
+    "cinematic_carousel": CinematicCarouselLayout,
 }
 
 # Preferred window size per layout, used when launching directly into a
@@ -239,6 +242,9 @@ LAYOUT_WINDOW_SIZES = {
     "parallax_gallery": (1000, 500),
     "radial_fan": (1000, 600),
     "cylindrical_ring": (1000, 500),
+    "hero_gallery": (1000, 620),
+    "editorial_grid": (1000, 700),
+    "cinematic_carousel": (1000, 460),
 }
 DEFAULT_WINDOW_SIZE = (1000, 600)
 
