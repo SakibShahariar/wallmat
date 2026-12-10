@@ -673,5 +673,34 @@ class RuntimeWiringTests(unittest.TestCase):
         )
 
 
+    def test_ambient_background_tracks_visual_focus_separately(self):
+        base = (SRC / "layouts" / "base.py").read_text(encoding="utf-8")
+        self.assertIn('"wallpaper-focused"', base)
+        self.assertIn("def emit_focused_path", base)
+        self.assertIn("def get_focused_path", base)
+
+        window = (SRC / "window.py").read_text(encoding="utf-8")
+        self.assertIn('layout.connect("wallpaper-focused", self._on_wallpaper_focused)', window)
+        self.assertIn("def _on_wallpaper_focused", window)
+        selected = window.split("def _on_wallpaper_selected", 1)[1].split(
+            "def _restore_applied_history", 1
+        )[0]
+        self.assertNotIn("self._ambient_background.set_wallpaper(path)", selected)
+
+        focus_sources = {
+            "split_screen.py": "self.emit_focused_path(item.path)",
+            "infinite_ribbon.py": "self.emit_focused_path(item.path)",
+            "glassmorphism.py": "self.emit_focused_path(item.path)",
+            "parallax_gallery.py": "self.emit_focused_path(item.path)",
+            "stacked_deck.py": "self.emit_focused_path(path)",
+            "radial_fan.py": "self.fan.on_focus = self.emit_focused_path",
+            "cylindrical_ring.py": "self.ring.on_focus = self.emit_focused_path",
+            "masonry_grid.py": "self.emit_focused_path(selected_item.path)",
+        }
+        for filename, expected in focus_sources.items():
+            source = (SRC / "layouts" / filename).read_text(encoding="utf-8")
+            self.assertIn(expected, source, filename)
+
+
 if __name__ == "__main__":
     unittest.main()
