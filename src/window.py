@@ -44,6 +44,7 @@ from layouts.masonry_grid import MasonryGridLayout
 from layouts.radial_fan import RadialFanLayout
 
 from widgets.gsk_utils import register_focus_colors, register_css_once
+from widgets.ambient_background import AmbientBackground
 from announce import say, set_quiet
 from random_selection import (
     MAX_RANDOM_HISTORY,
@@ -172,6 +173,19 @@ def _icon_button(label: str, icon_name: str) -> Gtk.Button:
 
 
 DEFAULT_WALLPAPER_DIR = "/usr/share/backgrounds"
+
+# Keep the layout widgets transparent so the selected-wallpaper ambient
+# surface remains visible behind the cards. Card-specific surfaces still
+# own their own styling.
+_GALLERY_SURFACE_CSS = b"""
+.wallmat-gallery-stack,
+.wallmat-gallery-stack > *,
+.wallmat-gallery-stack scrolledwindow,
+.wallmat-gallery-stack viewport {
+    background-color: transparent;
+    background-image: none;
+}
+"""
 MAX_RECENT_WALLPAPERS = 8
 DEFAULT_LAYOUT_ID = "split_screen"
 
@@ -696,7 +710,10 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         # Empty-state message covers both an empty directory and a filter
         # with no matching filenames.
         content_overlay = Gtk.Overlay()
-        content_overlay.set_child(self.stack)
+        self._ambient_background = AmbientBackground()
+        content_overlay.set_child(self._ambient_background)
+        self.stack.add_css_class("wallmat-gallery-stack")
+        content_overlay.add_overlay(self.stack)
         self._empty_state = Adw.StatusPage()
         self._empty_state.set_icon_name("folder-open-symbolic")
         self._empty_state.set_title("No wallpapers found")
@@ -1689,6 +1706,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
                 say(f"{missing} missing wallpaper(s) in collection {collection!r} were skipped.")
         self._random_order = self._make_random_order(self._all_paths)
         self._selected_path = None
+        self._ambient_background.set_wallpaper(None)
         for button in (
             self.manage_tags_button, self.favorite_button,
             self.export_favorites_button, self.preview_button,
@@ -2041,6 +2059,10 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         # Wallmat's transparent backdrop.
         register_css_once("wallmat-seamless", display, _SEAMLESS_CSS,
                           Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        register_css_once(
+            "wallmat-gallery-surface", display, _GALLERY_SURFACE_CSS,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
 
     def _register_focus_colors(self, window):
         display = self.get_display()
@@ -2068,6 +2090,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
             self.close()
             return
         self._selected_path = path
+        self._ambient_background.set_wallpaper(path)
         self._preference.set_string(SELECTED_PATH_KEY, path)
         self.manage_tags_button.set_sensitive(os.path.isfile(path))
         self._load_selected_metadata(path)
