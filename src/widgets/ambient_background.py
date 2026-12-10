@@ -31,6 +31,7 @@ AMBIENT_NODE_HEIGHT = 180
 AMBIENT_SCRIM_ALPHA = 0.40
 FADE_DURATION_US = 220_000
 FADE_INTERVAL_MS = 16
+LOAD_FALLBACK_TIMEOUT_MS = 2500
 
 
 class AmbientBackground(Gtk.Widget):
@@ -50,6 +51,8 @@ class AmbientBackground(Gtk.Widget):
         self._request_id = "wallmat-gallery-ambient"
         self._request_state = AmbientRequestState()
         self._requested_path = None
+        self._pending_generation = None
+        self._pending_timeout_id = None
         self._texture = None
         self._previous_texture = None
         # Keep immutable blurred render nodes for the two textures involved
@@ -91,21 +94,48 @@ class AmbientBackground(Gtk.Widget):
         self._requested_path = path
         generation = self._request_state.begin(path)
         self._loader.cancel(self._request_id)
+        self._cancel_pending_timeout()
 
         if not path or not os.path.isfile(path) or self._high_contrast:
             self._clear_texture()
             return
+
+        self._pending_generation = generation
+        self._pending_timeout_id = GLib.timeout_add(
+            LOAD_FALLBACK_TIMEOUT_MS,
+            self._clear_if_still_pending,
+            generation,
+            path,
+        )
 
         def on_ready(_item_id, texture):
             if not self._request_state.is_current(generation, path):
                 return
             if self._high_contrast:
                 return
+            self._cancel_pending_timeout()
             self._show_texture(texture)
 
         self._loader.request(self._request_id, path, on_ready)
 
+    def _cancel_pending_timeout(self):
+        if self._pending_timeout_id is not None:
+            GLib.source_remove(self._pending_timeout_id)
+            self._pending_timeout_id = None
+        self._pending_generation = None
+
+    def _clear_if_still_pending(self, generation, path):
+        self._pending_timeout_id = None
+        if (self._pending_generation == generation
+                and self._request_state.is_current(generation, path)):
+            # ThumbnailLoader intentionally drops decode failures without
+            # delivering a texture. Do not leave the previously selected
+            # wallpaper visible forever if the new file is corrupt/unsupported.
+            self._clear_texture()
+        return GLib.SOURCE_REMOVE
+
     def _show_texture(self, texture):
+        self._cancel_pending_timeout()
         if self._animations_enabled and self._texture is not None:
             self._previous_texture = self._texture
             self._texture = texture
@@ -118,6 +148,7 @@ class AmbientBackground(Gtk.Widget):
         self.queue_draw()
 
     def _clear_texture(self):
+        self._cancel_pending_timeout()
         self._stop_fade()
         self._previous_texture = None
         self._texture = None
