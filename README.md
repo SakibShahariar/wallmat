@@ -121,6 +121,7 @@ On Wayland, wallpaper changes use the XDG Wallpaper portal. GNOME settings are u
 
 - [Features and controls](docs/FEATURES.md)
 - [Configuration and supported formats](docs/CONFIGURATION.md)
+- [Gallery redesign and feature roadmap](docs/GALLERY_REDESIGN_PLAN.md)
 - [Screenshot coverage](docs/SCREENSHOTS.md)
 
 ## License
