@@ -49,6 +49,11 @@ class AmbientBackground(Gtk.Widget):
         self._requested_path = None
         self._texture = None
         self._previous_texture = None
+        # Keep immutable blurred render nodes for the two textures involved
+        # in a transition. Opacity can animate without rebuilding the blur
+        # effect on every frame.
+        self._render_nodes = []
+        self._render_node_size = None
         self._fade_started_us = 0
         self._fade_source_id = None
 
@@ -104,6 +109,8 @@ class AmbientBackground(Gtk.Widget):
         self._stop_fade()
         self._previous_texture = None
         self._texture = None
+        self._render_nodes.clear()
+        self._render_node_size = None
         self.queue_draw()
 
     def _start_fade(self):
@@ -161,21 +168,44 @@ class AmbientBackground(Gtk.Widget):
             draw_height,
         )
 
+    def _get_blurred_node(self, texture, width, height):
+        size = (width, height)
+        if self._render_node_size != size:
+            self._render_nodes.clear()
+            self._render_node_size = size
+
+        for cached_texture, node in self._render_nodes:
+            if cached_texture is texture:
+                return node
+
+        bounds = Graphene.Rect().init(0, 0, width, height)
+        target = self._texture_bounds(texture, width, height)
+        builder = Gtk.Snapshot.new()
+        builder.push_clip(bounds)
+        builder.push_blur(AMBIENT_BLUR_RADIUS)
+        builder.append_texture(texture, target)
+        builder.pop()
+        builder.pop()
+        node = builder.to_node()
+
+        self._render_nodes.append((texture, node))
+        if len(self._render_nodes) > 2:
+            self._render_nodes.pop(0)
+        return node
+
     def _append_texture(self, snapshot, texture, bounds, opacity):
         if texture is None or opacity <= 0.0:
             return
-        target = self._texture_bounds(
-            texture, bounds.size.width, bounds.size.height
+        node = self._get_blurred_node(
+            texture, int(bounds.size.width), int(bounds.size.height)
         )
-        snapshot.push_clip(bounds)
+        if node is None:
+            return
         if opacity < 1.0:
             snapshot.push_opacity(opacity)
-        snapshot.push_blur(AMBIENT_BLUR_RADIUS)
-        snapshot.append_texture(texture, target)
-        snapshot.pop()
+        snapshot.append_node(node)
         if opacity < 1.0:
             snapshot.pop()
-        snapshot.pop()
 
     def do_snapshot(self, snapshot):
         width = self.get_width()
