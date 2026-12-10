@@ -181,13 +181,11 @@ class ThumbnailLoader:
             self._prune_cache()
 
     def _fallback_thumbnail(self, source_path: str, primary: str) -> str:
-        """If this size isn't cached yet, reuse any other cached size.
+        """Reuse a cached thumbnail only when it meets the requested size.
 
-        Layouts request several thumbnail sizes. Generating every size for
-        a large library is expensive, so a missing size used to force a slow
-        full-resolution decode and left cards blank meanwhile. Falling back
-        to an already-cached size keeps every layout responsive; the correct
-        size is still generated and saved for later below.
+        A smaller cache entry would be enlarged by the layout and look soft.
+        Prefer the smallest adequate cached size; if none exists, decode the
+        source at this loader's requested size and populate its own cache.
         """
         if os.path.exists(primary):
             return primary
@@ -196,12 +194,15 @@ class ThumbnailLoader:
         except OSError:
             return primary
         directory = os.path.dirname(primary)
-        for size in (480, 900, 320, 600):
+        for size in sorted(candidate for candidate in (320, 480, 600, 900)
+                           if candidate >= self._thumb_size):
             key = f"{source_path}:{stat.st_mtime_ns}:{stat.st_size}:{size}"
             digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
-            candidate = os.path.join(directory, f"{digest}.{self._cache_ext}")
-            if os.path.exists(candidate):
-                return candidate
+            candidate_path = os.path.join(
+                directory, f"{digest}.{self._cache_ext}"
+            )
+            if os.path.exists(candidate_path):
+                return candidate_path
         return primary
 
     def _cache_path(self, source_path: str) -> str:
