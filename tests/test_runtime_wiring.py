@@ -195,6 +195,20 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertNotIn("append_section(", source)
         self.assertNotIn("wallmat-menu-popover", source)
 
+    def test_gallery_layout_submenu_uses_bound_menu_variable(self):
+        source = (SRC / "window.py").read_text(encoding="utf-8")
+        menu = source.rsplit("menu = Gio.Menu()", 1)[1].split(
+            "self.more_menu_button.set_menu_model(menu)"
+        )[0]
+        self.assertIn("gallery_section = Gio.Menu()", menu)
+        self.assertIn("gallery_section.append(", menu)
+        self.assertIn(
+            'menu.append_submenu("Gallery layout", gallery_section)', menu
+        )
+        # Renaming the submenu must update every use: an unbound
+        # gallery_menu here raised NameError and prevented launch.
+        self.assertNotIn("gallery_menu", source)
+
     def test_menu_has_no_split_button_duplicates(self):
         source = (SRC / "window.py").read_text(encoding="utf-8")
         menu = source.rsplit("menu = Gio.Menu()", 1)[1].split(

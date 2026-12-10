@@ -1054,10 +1054,10 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
                 lambda *_args, selected_id=layout_id: self._switch_to(selected_id),
             )
             self.add_action(layout_action)
-            gallery_menu.append(
+            gallery_section.append(
                 layout_class.display_name, f"win.{action_name}"
             )
-        menu.append_submenu("Gallery layout", gallery_menu)
+        menu.append_submenu("Gallery layout", gallery_section)
         menu.append_item(Gio.MenuItem.new(*add_toggle(
             "auto-rotate", "Auto-rotate", self.auto_rotate_toggle)))
         menu.append(*add_command("rotation-previous", "Previous",
