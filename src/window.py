@@ -1045,7 +1045,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append(*add_command("open-settings", "Settings…",
                                  lambda *_a: self._on_open_settings(None)))
-        gallery_menu = Gio.Menu()
+        gallery_section = Gio.Menu()
         for layout_id, layout_class in LAYOUT_REGISTRY.items():
             action_name = f"layout-{layout_id.replace('_', '-')}"
             layout_action = Gio.SimpleAction.new(action_name, None)
