@@ -138,7 +138,8 @@ class MasonryGridLayout(WallLayout):
             )
 
     def get_position(self):
-        return self.selection.get_selected()
+        position = self.selection.get_selected()
+        return position if position < self.store.get_n_items() else None
 
     def restore_position(self, index):
         self.selection.set_selected(index)

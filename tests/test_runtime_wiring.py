@@ -701,6 +701,13 @@ class RuntimeWiringTests(unittest.TestCase):
             source = (SRC / "layouts" / filename).read_text(encoding="utf-8")
             self.assertIn(expected, source, filename)
 
+    def test_masonry_has_no_ambient_focus_before_a_card_is_selected(self):
+        source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
+        self.assertIn(
+            "return position if position < self.store.get_n_items() else None",
+            source,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
