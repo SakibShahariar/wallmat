@@ -21,6 +21,7 @@ class WallLayout(GObject.Object):
 
     __gsignals__ = {
         "wallpaper-selected": (GObject.SignalFlags.RUN_FIRST, None, (str,)),
+        "wallpaper-focused": (GObject.SignalFlags.RUN_FIRST, None, (str,)),
     }
 
     # Human-readable name shown in the in-app layout selector and CLI help.
@@ -78,6 +79,18 @@ class WallLayout(GObject.Object):
     def get_position(self) -> int | None:
         """Return the layout's current index, if it has one."""
         return None
+
+    def emit_focused_path(self, path: str | None) -> None:
+        """Publish visual focus without changing the committed selection."""
+        if path:
+            self.emit("wallpaper-focused", path)
+
+    def get_focused_path(self) -> str | None:
+        """Resolve the current focus index to a wallpaper path."""
+        position = self.get_position()
+        if position is None or not self._paths:
+            return None
+        return self._paths[position % len(self._paths)]
 
     def restore_position(self, index: int) -> None:
         """Restore a previously saved index. Optional override."""

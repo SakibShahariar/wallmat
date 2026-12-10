@@ -127,6 +127,7 @@ class SplitScreenLayout(WallLayout):
         # committed selection. Arrow-key browsing and scrolling now both
         # update it immediately.
         self.preview.set_wallpaper_path(item.path)
+        self.emit_focused_path(item.path)
         if announce:
             say(f"Focus: {item.path}")
 

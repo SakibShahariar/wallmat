@@ -2032,6 +2032,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         if layout_id not in self._layouts:
             layout = LAYOUT_REGISTRY[layout_id]()
             layout.connect("wallpaper-selected", self._on_wallpaper_selected)
+            layout.connect("wallpaper-focused", self._on_wallpaper_focused)
             widget = layout.get_widget()  # build() happens here, lazily
             layout.load_wallpapers(self._paths)
             self.stack.add_named(widget, layout_id)
@@ -2044,6 +2045,9 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
 
         self.stack.set_visible_child_name(layout_id)
         layout.on_activate()
+        focused_path = layout.get_focused_path()
+        if focused_path:
+            self._on_wallpaper_focused(layout, focused_path)
         self._apply_hint_visibility()
         saved_index = None if restoring_initial else self._load_layout_positions().get(layout_id)
         if saved_index is not None:
@@ -2084,6 +2088,10 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
                 pass
         return GLib.SOURCE_REMOVE
 
+    def _on_wallpaper_focused(self, layout, path):
+        if not self._plain:
+            self._ambient_background.set_wallpaper(path)
+
     def _on_wallpaper_selected(self, layout, path):
         if self._plain:
             set_quiet(True)  # re-assert; guards against any late prints
@@ -2092,7 +2100,6 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
             self.close()
             return
         self._selected_path = path
-        self._ambient_background.set_wallpaper(path)
         self._preference.set_string(SELECTED_PATH_KEY, path)
         self.manage_tags_button.set_sensitive(os.path.isfile(path))
         self._load_selected_metadata(path)
