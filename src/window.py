@@ -1045,7 +1045,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append(*add_command("open-settings", "Settings…",
                                  lambda *_a: self._on_open_settings(None)))
-        layout_menu = Gio.Menu()
+        gallery_menu = Gio.Menu()
         for layout_id, layout_class in LAYOUT_REGISTRY.items():
             action_name = f"layout-{layout_id.replace('_', '-')}"
             layout_action = Gio.SimpleAction.new(action_name, None)
@@ -1054,10 +1054,10 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
                 lambda *_args, selected_id=layout_id: self._switch_to(selected_id),
             )
             self.add_action(layout_action)
-            layout_menu.append(
+            gallery_menu.append(
                 layout_class.display_name, f"win.{action_name}"
             )
-        menu.append_submenu("Gallery layout", layout_menu)
+        menu.append_submenu("Gallery layout", gallery_menu)
         menu.append_item(Gio.MenuItem.new(*add_toggle(
             "auto-rotate", "Auto-rotate", self.auto_rotate_toggle)))
         menu.append(*add_command("rotation-previous", "Previous",
