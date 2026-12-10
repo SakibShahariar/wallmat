@@ -157,7 +157,7 @@ Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).
 
 These are proposed follow-on capabilities, not all implemented today.
 
-- [ ] **Color-based browsing:** make extracted wallpaper colors useful for filtering and sorting, with clear color-family choices and reliable cached palette data.
+- [ ] **Color-based browsing improvements:** build on Wallmat's existing dominant-color family filtering and palette extraction. Investigate useful color-aware sorting and a richer palette-browsing surface; do not add a duplicate color-family filter.
 - [ ] **Wallhaven source:** investigate and add an optional Wallhaven catalog/search integration, including safe handling of API keys, pagination, filters, downloads and attribution/metadata.
 - [ ] **Directory monitoring:** detect added, removed or changed images while the app is open; debounce bursts and update the model without disrupting selection or blocking the UI.
 - [ ] **Smarter tagging:** investigate optional local image analysis/tagging through Ollama. It must remain opt-in, explain model/runtime requirements, and degrade cleanly when Ollama is absent.
