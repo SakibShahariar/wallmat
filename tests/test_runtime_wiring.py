@@ -698,6 +698,15 @@ class RuntimeWiringTests(unittest.TestCase):
         )
 
 
+    def test_ambient_background_covers_the_full_gallery_window(self):
+        source = (SRC / "window.py").read_text(encoding="utf-8")
+        self.assertIn("content_overlay.set_child(self.stack)", source)
+        self.assertIn("window_overlay.set_child(self._ambient_background)", source)
+        self.assertIn("window_overlay.add_overlay(self._toolbar_view)", source)
+        self.assertIn('self.add_css_class("wallmat-ambient-window")', source)
+        self.assertIn("window.wallmat-ambient-window headerbar", source)
+        self.assertNotIn("content_overlay.set_child(self._ambient_background)", source)
+
     def test_ambient_background_tracks_visual_focus_separately(self):
         base = (SRC / "layouts" / "base.py").read_text(encoding="utf-8")
         self.assertIn('"wallpaper-focused"', base)
