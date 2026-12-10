@@ -27,7 +27,7 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 - Checkpoint SHA: `964721a5c29c03c238e8f0a9083f6d2c84f52bfa`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-10; range `44ccd15262f9..964721a5c29c03c238e8f0a9083f6d2c84f52bfa` (32 commits). All 32 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
+- Last reviewed: 2026-12-10; ambient-focus commits through c3130ba3f13e1086df8f325d8071935fc546994b were checked against their Actions runs; range `44ccd15262f9..964721a5c29c03c238e8f0a9083f6d2c84f52bfa` (32 commits). All 32 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
 
 ## Initial baseline
 
@@ -481,3 +481,15 @@ The follow-up includes the previous ledger checkpoint commit `c374a90`, a correc
 | `964721a5c29c03c238e8f0a9083f6d2c84f52bfa` | `docs: define safe external image-processing boundary` | green | 2026-12-10 | [48499582320](https://github.com/SakibShahariar/wallmat/actions/runs/48499582320) |
 
 The roadmap now records related open issues, clarifies existing color-family filtering, excludes arbitrary shell-command post-processing, and identifies live GNOME visual validation as the immediate next step. Both workflow runs completed successfully.
+
+
+## Ambient focus synchronization (2026-12-10)
+
+| Commit SHA | Subject | CI result | Workflow run | Follow-up |
+|---|---|---|---|---|
+| `7461410620af8a174aff4bfd445c1cc13a5a9836` | Update ambient backdrop during carousel browsing | green | 48506735253 | Focus changes in Infinite Ribbon, Glassmorphism and Parallax emit the focused path. |
+| `9ed4ab94dd77b7da9c9eb72fff2f3d6dd4895b80` | Track focused wallpaper in deck and 3D galleries | green | 48506791794 | Stacked Deck, Radial Fan and Cylindrical Ring publish focus changes. |
+| `f7db9ef4591179bfd50c0084ddd0e0301b2deb70` | Keep ambient focus in sync with selection changes | green | 48506847037 | Explicit selection changes also synchronize the backdrop. |
+| `c3130ba3f13e1086df8f325d8071935fc546994b` | Sync ambient backdrop after explicit wallpaper selection | green | 48506953232 | Click/selection paths in Split-Screen, Infinite Ribbon, Glassmorphism and Parallax publish focus before selection. |
+
+The wallpaper-focused signal is separate from wallpaper-selected; browsing does not commit or apply a wallpaper. The CI workflow passed compileall, unit tests and strict GSettings schema validation for the recorded commits. Live GNOME 51 visual behavior and rapid-scroll feel remain owner-PC validation items.

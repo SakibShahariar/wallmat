@@ -14,7 +14,7 @@ Wallmat should feel like a polished, image-first wallpaper workspace, not a coll
 
 The redesign should focus on:
 
-- **Atmosphere:** the currently selected wallpaper subtly informs the gallery surface through a low-resolution, softly blurred and darkened ambient image.
+- **Atmosphere:** the currently focused wallpaper subtly informs the gallery surface through a low-resolution, softly blurred and darkened ambient image.
 - **Image-first composition:** wallpapers are the visual content. Give them deliberate scale, cropping, spacing, hierarchy and depth.
 - **Sharp foreground:** interactive wallpaper cards remain crisp and readable above the ambient surface.
 - **Quiet controls:** use restrained gradients/scrims only where text or controls need contrast. Avoid heavy opaque panels and excessive decoration.
@@ -24,7 +24,7 @@ The redesign should focus on:
 
 ### Ambient background behavior
 
-1. Derive a small background texture from the active/selected wallpaper.
+1. Derive a small background texture from the wallpaper currently focused by the active layout.
 2. Downscale first, then blur and darken off the GTK main thread.
 3. Cache the result by source identity (path plus file metadata) and processing version.
 4. Use a generation/request token so a late result from an older selection can never replace the newest one.
@@ -130,6 +130,8 @@ The first ambient-background foundation is now implemented on `main`:
 - [x] Avoid retaining the ambient widget through the process-wide Adw style manager.
 - [x] Clear the previous ambient image if a new image fails to decode, rather than leaving a stale wallpaper behind.
 - [x] Ensure the ambient overlay expands with the gallery stack.
+- [x] Separate visual focus from committed selection with a dedicated wallpaper-focused signal; arrow-key and scroll browsing update the ambient image without selecting or applying the wallpaper.
+- [x] Keep explicit click/Enter selection synchronized with the ambient image.
 - [x] Add dependency-light unit tests for request ordering and stale-result invalidation.
 
 Implementation commits: [`b96ba51`](https://github.com/SakibShahariar/wallmat/commit/b96ba510c2b1a3425068ea3d36f21927c696eddb), [`ecc260d`](https://github.com/SakibShahariar/wallmat/commit/ecc260d71de3fd1a9a157688de32047dac34fe62), and [`6e4acb6`](https://github.com/SakibShahariar/wallmat/commit/6e4acb64f9c4621e6af6c816da90142aad00903c). The ambient commits passed the repository's compile, unit-test and GSettings workflow.
@@ -148,7 +150,8 @@ Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).
 - [ ] Make the ambient pipeline asynchronous, cached, bounded and safe against stale results.
 - [ ] Bring retained layouts into the same visual system without making them identical.
 - [ ] Make layouts responsive at narrow and wide sizes.
-- [ ] Preserve keyboard, pointer and touchpad navigation; selection and keyboard focus must remain distinct.
+- [x] Preserve keyboard, pointer and touchpad navigation; selection and keyboard focus remain distinct, and the ambient surface follows focus.
+- [ ] Verify focus-to-ambient synchronization in a live GNOME 51 Wayland session.
 - [ ] Respect reduced motion, high contrast and accessible names/states.
 - [ ] Add automated tests for geometry/helpers, resize behavior, request races, navigation and model recycling where practical.
 - [ ] Run tests and performance checks; keep issue #77 open until real GNOME visual validation is complete.
@@ -242,7 +245,7 @@ Before proposing a new feature or issue, check the source, README, [feature guid
 | Decision | Current agreement |
 |---|---|
 | Visual reference | Skwd-wall is inspiration for composition/atmosphere, not code or platform compatibility. |
-| Gallery background | Move away from a flat solid canvas toward a subtle ambient image derived from the selected wallpaper. |
+| Gallery background | Use a subtle ambient image derived from the wallpaper currently focused in the active layout; keep committed selection independent. |
 | Foreground | Keep cards sharp, legible and clearly selectable. |
 | Blur implementation | Process a small derived texture asynchronously; do not blur the full window or full-resolution image every frame. |
 | Accessibility | Reduced motion and high contrast take priority over decorative effects. |

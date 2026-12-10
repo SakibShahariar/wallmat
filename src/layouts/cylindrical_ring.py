@@ -244,9 +244,11 @@ class _RingWidget(Gtk.Widget):
             # Silent focus tracking only — scrolling never selects or
             # emits wallpaper-selected. Enter commits whatever card the
             # user stopped on.
-            self._focus = int(round(self._center_unit)) % len(self._paths)
-            if self.on_focus is not None:
-                self.on_focus(self._paths[self._focus])
+            focused = int(round(self._center_unit)) % len(self._paths)
+            if focused != self._focus:
+                self._focus = focused
+                if self.on_focus is not None:
+                    self.on_focus(self._paths[self._focus])
         self.queue_draw()
         return True
 
