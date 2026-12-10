@@ -24,7 +24,9 @@ from widgets.thumbnail_loader import ThumbnailLoader
 
 
 AMBIENT_THUMBNAIL_SIZE = 320
-AMBIENT_BLUR_RADIUS = 18.0
+AMBIENT_BLUR_RADIUS = 6.0
+AMBIENT_NODE_WIDTH = 320
+AMBIENT_NODE_HEIGHT = 180
 AMBIENT_SCRIM_ALPHA = 0.40
 FADE_DURATION_US = 220_000
 FADE_INTERVAL_MS = 16
@@ -53,7 +55,6 @@ class AmbientBackground(Gtk.Widget):
         # in a transition. Opacity can animate without rebuilding the blur
         # effect on every frame.
         self._render_nodes = []
-        self._render_node_size = None
         self._fade_started_us = 0
         self._fade_source_id = None
 
@@ -110,7 +111,6 @@ class AmbientBackground(Gtk.Widget):
         self._previous_texture = None
         self._texture = None
         self._render_nodes.clear()
-        self._render_node_size = None
         self.queue_draw()
 
     def _start_fade(self):
@@ -168,18 +168,20 @@ class AmbientBackground(Gtk.Widget):
             draw_height,
         )
 
-    def _get_blurred_node(self, texture, width, height):
-        size = (width, height)
-        if self._render_node_size != size:
-            self._render_nodes.clear()
-            self._render_node_size = size
-
+    def _get_blurred_node(self, texture):
+        # Build the blur at a fixed, thumbnail-scale resolution. The cached
+        # node is then scaled to the window, so resizing and the opacity
+        # crossfade never rebuild a full-window blur.
         for cached_texture, node in self._render_nodes:
             if cached_texture is texture:
                 return node
 
-        bounds = Graphene.Rect().init(0, 0, width, height)
-        target = self._texture_bounds(texture, width, height)
+        bounds = Graphene.Rect().init(
+            0, 0, AMBIENT_NODE_WIDTH, AMBIENT_NODE_HEIGHT
+        )
+        target = self._texture_bounds(
+            texture, AMBIENT_NODE_WIDTH, AMBIENT_NODE_HEIGHT
+        )
         builder = Gtk.Snapshot.new()
         builder.push_clip(bounds)
         builder.push_blur(AMBIENT_BLUR_RADIUS)
@@ -196,16 +198,30 @@ class AmbientBackground(Gtk.Widget):
     def _append_texture(self, snapshot, texture, bounds, opacity):
         if texture is None or opacity <= 0.0:
             return
-        node = self._get_blurred_node(
-            texture, int(bounds.size.width), int(bounds.size.height)
-        )
+        node = self._get_blurred_node(texture)
         if node is None:
             return
+
+        scale = max(
+            bounds.size.width / AMBIENT_NODE_WIDTH,
+            bounds.size.height / AMBIENT_NODE_HEIGHT,
+        )
+        draw_width = AMBIENT_NODE_WIDTH * scale
+        draw_height = AMBIENT_NODE_HEIGHT * scale
+        x = (bounds.size.width - draw_width) / 2.0
+        y = (bounds.size.height - draw_height) / 2.0
+
+        snapshot.push_clip(bounds)
         if opacity < 1.0:
             snapshot.push_opacity(opacity)
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(x, y))
+        snapshot.scale(scale, scale)
         snapshot.append_node(node)
+        snapshot.restore()
         if opacity < 1.0:
             snapshot.pop()
+        snapshot.pop()
 
     def do_snapshot(self, snapshot):
         width = self.get_width()
