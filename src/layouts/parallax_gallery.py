@@ -440,6 +440,7 @@ class ParallaxGalleryLayout(WallLayout):
                 [wallpaper_accessible_name(path), description],
             )
         if item is not None:
+            self.emit_focused_path(item.path)
             self.emit("wallpaper-selected", item.path)
 
     def _on_key_pressed(self, controller, keyval, keycode, state):

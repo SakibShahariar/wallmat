@@ -388,6 +388,7 @@ class GlassmorphismLayout(WallLayout):
             else:
                 picture.remove_css_class("active")
         if item is not None:
+            self.emit_focused_path(item.path)
             self.emit("wallpaper-selected", item.path)
 
     def _on_key_pressed(self, controller, keyval, keycode, state):

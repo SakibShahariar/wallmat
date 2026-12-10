@@ -250,4 +250,5 @@ class InfiniteRibbonLayout(WallLayout):
             self.emit_focused_path(item.path)
 
     def _on_selected(self, carousel, path):
+        self.emit_focused_path(path)
         self.emit("wallpaper-selected", path)

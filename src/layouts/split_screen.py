@@ -160,4 +160,5 @@ class SplitScreenLayout(WallLayout):
 
     def _on_selected(self, carousel, path):
         self.preview.set_wallpaper_path(path)
+        self.emit_focused_path(path)
         self.emit("wallpaper-selected", path)
