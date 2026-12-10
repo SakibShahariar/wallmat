@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc`
+- Checkpoint SHA: `964721a5c29c03c238e8f0a9083f6d2c84f52bfa`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-10; range `44ccd15262f9..ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc` (30 commits). All 30 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
+- Last reviewed: 2026-12-10; range `44ccd15262f9..964721a5c29c03c238e8f0a9083f6d2c84f52bfa` (32 commits). All 32 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
 
 ## Initial baseline
 
@@ -471,3 +471,13 @@ These follow-up changes make the ambient layer expand correctly, avoid a strong 
 | `ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc` | `docs: list existing dominant-color filtering capability` | green | 2026-12-10 | [48499456789](https://github.com/SakibShahariar/wallmat/actions/runs/48499456789) |
 
 The follow-up includes the previous ledger checkpoint commit `c374a90`, a correction clarifying that dominant-color family filtering already exists, and an explicit list of related open issues to prevent duplicate tracking. All three workflows completed successfully.
+
+
+## Roadmap follow-up 2026-12-10: `ef7d11d`..`964721a`
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `da704d588f621e9b3aa94516923c57eb3b34edcf` | `docs: link related issues in gallery roadmap and audit CI` | green | 2026-12-10 | [48499539401](https://github.com/SakibShahariar/wallmat/actions/runs/48499539401) |
+| `964721a5c29c03c238e8f0a9083f6d2c84f52bfa` | `docs: define safe external image-processing boundary` | green | 2026-12-10 | [48499582320](https://github.com/SakibShahariar/wallmat/actions/runs/48499582320) |
+
+The roadmap now records related open issues, clarifies existing color-family filtering, excludes arbitrary shell-command post-processing, and identifies live GNOME visual validation as the immediate next step. Both workflow runs completed successfully.
