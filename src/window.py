@@ -42,6 +42,9 @@ from layouts.infinite_ribbon import InfiniteRibbonLayout
 from layouts.parallax_gallery import ParallaxGalleryLayout
 from layouts.masonry_grid import MasonryGridLayout
 from layouts.radial_fan import RadialFanLayout
+from layouts.modern_compositions import (
+    HeroGalleryLayout, EditorialGridLayout, CinematicCarouselLayout,
+)
 
 from widgets.gsk_utils import register_focus_colors, register_css_once
 from widgets.ambient_background import AmbientBackground
@@ -861,16 +864,8 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         # Layout shortcuts stay available via Ctrl+1..Ctrl+8, and the folder
         # action lives in the header menu instead of a separate bottom row.
         self._layout_ids = list(LAYOUT_REGISTRY)
-        self._layout_labels = [
-            "Split-Screen Preview",
-            "Stacked Deck",
-            "Infinite Ribbon",
-            "Masonry Grid",
-            "Glassmorphism",
-            "Parallax Gallery",
-            "Radial Fan",
-            "Cylindrical Ring",
-        ]
+        self._layout_labels = [LAYOUT_REGISTRY[key].display_name
+                               for key in self._layout_ids]
         # The secondary actions live in the header bar's menu button.
         self.more_menu_button = self._header_menu_button
         # Shortcut help stays available via '?' only; no button needed.
