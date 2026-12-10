@@ -499,6 +499,22 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("os.path.isfile(thumb)", source)
         self.assertIn("source = thumb", source)
 
+    def test_thumbnail_fallback_never_uses_a_smaller_cached_image(self):
+        source = (SRC / "widgets" / "thumbnail_loader.py").read_text(encoding="utf-8")
+        self.assertIn("if candidate >= self._thumb_size", source)
+        self.assertIn("for size in sorted(candidate", source)
+        self.assertIn("return primary", source)
+
+    def test_split_preview_upgrades_thumbnail_to_full_resolution(self):
+        source = (SRC / "widgets" / "desktop_preview.py").read_text(encoding="utf-8")
+        worker = source.split("def decode_worker():", 1)[1].split(
+            "threading.Thread", 1
+        )[0]
+        self.assertIn("GLib.idle_add(self._deliver, my_generation, preview)", worker)
+        self.assertIn("GdkPixbuf.Pixbuf.new_from_file(path)", worker)
+        self.assertIn("GLib.idle_add(self._deliver, my_generation, full_resolution)", worker)
+        self.assertIn("if my_generation != self._generation", worker)
+
     def test_palettes_precomputed_at_scan(self):
         source = (SRC / "window.py").read_text(encoding="utf-8")
         self.assertIn("self._start_palette_scan(silent=True)", source)
