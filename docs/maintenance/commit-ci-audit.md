@@ -24,7 +24,7 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `9b1bc0983a3df11364d1d8a9626f2b1845bb7097`
+- Checkpoint SHA: `507b80d8d30483311bdf66eda54cbec9cb14760c`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
 - Last reviewed: 2026-12-10; range `964721a5c29c03c238e8f0a9083f6d2c84f52bfa..9b1bc0983a3df11364d1d8a9626f2b1845bb7097` (9 commits). All 9 workflow runs were observed green. One unintended source rollback in an earlier documentation commit was caught by source review and corrected in subsequent commits; details below.
@@ -498,3 +498,20 @@ The roadmap now records related open issues, clarifies existing color-family fil
 | `9b1bc0983a3df11364d1d8a9626f2b1845bb7097` | Guard empty Masonry focus before backdrop updates | green | 48507269348 | Prevents an unselected grid from resolving an invalid GTK selection index to a wallpaper. |
 
 The wallpaper-focused signal is separate from wallpaper-selected; browsing does not commit or apply a wallpaper. The CI workflow passed compileall, unit tests and strict GSettings schema validation for the recorded commits. Live GNOME 51 visual behavior and rapid-scroll feel remain owner-PC validation items.
+
+
+## Follow-up range 2026-12-10: ambient mode, deck restoration, and image quality
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `ea8afc8` | Enable ambient backdrop in plain mode | unavailable | 2026-12-10 | Exact-SHA run lookup returned no workflow run; the following regression-test commit was green. |
+| `20bdea6db7cb841816779c15eb7cd699cc8e3331` | Test ambient backdrop behavior in plain mode | green | 2026-12-10 | 48530016573 |
+| `0e2ec26c345eaae85eaf7a6719224cd087e54f78` | Fix stacked deck wallpaper restoration | unavailable | 2026-12-10 | Exact-SHA run lookup returned no workflow run; subsequent test and guard commits were green. |
+| `de7cda7dc10a2635d83d303cca5f76327b56ac3f` | Test stacked deck wallpaper restoration | green | 2026-12-10 | 48530688547 |
+| `50c50ea67a466cdee0a21fad23271f41ce1e634c` | Guard unbuilt stacked deck restoration | green | 2026-12-10 | 48530713119 |
+| `606c75b72b5cf1b8ee9d05b8c1eed37cdd52514b` | fix(thumbnails): avoid upscaling undersized cached images | green | 2026-12-10 | 48531813045 |
+| `ceab34280233cc45028d62ff23705756d92f682b` | fix(preview): upgrade cached wallpaper preview to full resolution | red | 2026-12-10 | 48531823327 — unit test still expected the old thumbnail-only implementation. |
+| `153a6eaee6b01cee6368cec96f76f73e983d2167` | test(preview): cover thumbnail quality and progressive upgrade | red | 2026-12-10 | 48531833616 — same stale assertion remained in the older cached-thumbnail test. |
+| `507b80d8d30483311bdf66eda54cbec9cb14760c` | test(preview): update cached-thumbnail expectations | green | 2026-12-10 | 48531936555 |
+
+The thumbnail fallback now only reuses a cache entry at least as large as the requested size, selecting the smallest adequate cached size. Split-Screen Preview now paints a cached 480px WebP preview when available and then upgrades to the original image; the generation guard prevents a superseded selection from replacing the current one. The final source-validation run passed compile, unit tests, and GSettings schema validation. The two intermediate red runs are retained here rather than hidden; both were caused by a stale test assertion and are corrected in the final green commit.
