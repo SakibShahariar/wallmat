@@ -178,6 +178,13 @@ DEFAULT_WALLPAPER_DIR = "/usr/share/backgrounds"
 # surface remains visible behind the cards. Card-specific surfaces still
 # own their own styling.
 _GALLERY_SURFACE_CSS = b"""
+/* The wallpaper backdrop is a window-sized layer. Keep the normal gallery
+   chrome transparent so it can be seen behind the header and controls too. */
+window.wallmat-ambient-window,
+window.wallmat-ambient-window .wallmat-ambient-chrome,
+window.wallmat-ambient-window .wallmat-ambient-chrome.background,
+window.wallmat-ambient-window headerbar,
+window.wallmat-ambient-window headerbar.background,
 .wallmat-gallery-stack,
 .wallmat-gallery-stack > *,
 .wallmat-gallery-stack scrolledwindow,
@@ -594,6 +601,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         self._header_bar.pack_end(self._header_menu_button)
 
         self._toolbar_view = Adw.ToolbarView()
+        self._toolbar_view.add_css_class("wallmat-ambient-chrome")
         self._toolbar_view.add_top_bar(self._header_bar)
 
         self.stack = Gtk.Stack()
@@ -713,9 +721,11 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         content_overlay.set_hexpand(True)
         content_overlay.set_vexpand(True)
         self._ambient_background = AmbientBackground()
-        content_overlay.set_child(self._ambient_background)
+        # The ambient surface belongs to the window, not just the gallery
+        # viewport. Put it behind the complete ToolbarView so it remains
+        # continuous under the header, notices, search and bottom actions.
         self.stack.add_css_class("wallmat-gallery-stack")
-        content_overlay.add_overlay(self.stack)
+        content_overlay.set_child(self.stack)
         self._empty_state = Adw.StatusPage()
         self._empty_state.set_icon_name("folder-open-symbolic")
         self._empty_state.set_title("No wallpapers found")
@@ -1072,7 +1082,16 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         }
 
         self._toolbar_view.set_content(content)
-        self.set_content(self._toolbar_view)
+        self._toolbar_view.set_hexpand(True)
+        self._toolbar_view.set_vexpand(True)
+
+        window_overlay = Gtk.Overlay()
+        window_overlay.set_hexpand(True)
+        window_overlay.set_vexpand(True)
+        window_overlay.set_child(self._ambient_background)
+        window_overlay.add_overlay(self._toolbar_view)
+        self.add_css_class("wallmat-ambient-window")
+        self.set_content(window_overlay)
         if self._favorites_load_warning and not self._plain:
             GLib.idle_add(self._show_favorites_load_warning)
         if self._tags_load_warning and not self._plain:
