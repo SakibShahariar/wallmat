@@ -251,7 +251,7 @@ class StackedDeckLayout(WallLayout):
 
     def restore_position(self, index):
         self._deck_index = index % max(1, len(self._paths))
-        if self.deck is not None and self._paths:
+        if getattr(self, "deck", None) is not None and self._paths:
             # A restored index changes which wallpaper belongs on each
             # physical card; redraw alone would leave the old textures in
             # place while the ambient backdrop follows the restored path.
