@@ -5,6 +5,8 @@ All layouts share a lightweight snapshot widget: only visible thumbnails are
 requested, decoding is delegated to ThumbnailLoader, and focus is independent
 from committed selection. No opaque gallery background is painted.
 """
+import os
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -29,6 +31,7 @@ class _CompositionCanvas(Gtk.Widget):
         self.set_hexpand(True)
         self.set_vexpand(True)
         self.set_focusable(True)
+        self.set_accessible_role(Gtk.AccessibleRole.GROUP)
         self.set_overflow(Gtk.Overflow.HIDDEN)
         self.paths = []
         self.focus = 0
@@ -56,12 +59,28 @@ class _CompositionCanvas(Gtk.Widget):
         self.textures.clear()
         self.focus = min(self.focus, max(0, len(self.paths) - 1))
         self.selected = -1
+        self._update_accessibility()
         self.queue_draw()
+
+    def _update_accessibility(self):
+        if not self.paths:
+            label = f"{self.mode.title()} wallpaper gallery"
+            description = "No wallpapers available."
+        else:
+            focused = os.path.basename(self.paths[self.focus])
+            label = f"{self.mode.title()} gallery: {focused}"
+            description = (f"Focused wallpaper {self.focus + 1} of {len(self.paths)}: "
+                           f"{focused}. Use Left and Right to browse; Enter to select.")
+        self.update_property(
+            [Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION],
+            [label, description],
+        )
 
     def set_focus(self, index):
         if not self.paths:
             return
         self.focus = max(0, min(len(self.paths) - 1, index))
+        self._update_accessibility()
         self.queue_draw()
 
     def _request(self, path):
@@ -182,6 +201,7 @@ class _CompositionCanvas(Gtk.Widget):
             if rx <= x <= rx + rw and ry <= y <= ry + rh:
                 self.focus = idx
                 self.selected = idx
+                self._update_accessibility()
                 self.queue_draw()
                 self.emit("wallpaper-focused", self.paths[idx])
                 self.emit("wallpaper-selected", self.paths[idx])
@@ -192,6 +212,7 @@ class _CompositionCanvas(Gtk.Widget):
             if self.paths:
                 self.focus = max(0, min(len(self.paths) - 1,
                                         self.focus + (1 if keyval == Gdk.KEY_Right else -1)))
+                self._update_accessibility()
                 self.queue_draw()
                 self.emit("wallpaper-focused", self.paths[self.focus])
             return True
