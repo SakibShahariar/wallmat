@@ -108,6 +108,7 @@ MATUGEN_ARGS_KEY = "matugen-args"
 WALLPAPER_TARGET_KEY = "wallpaper-target"
 CACHE_LIMIT_KEY = "thumbnail-cache-limit-mb"
 SEAMLESS_KEY = "seamless-mode"
+SHOW_HELP_TEXT_KEY = "show-help-text"
 SEAMLESS_BACKDROP_KEY = "seamless-backdrop"
 ROTATION_SCHEDULE_KEY = "rotation-schedule"
 LAYOUT_POSITIONS_KEY = "layout-positions"
@@ -263,6 +264,7 @@ class _LayoutPreference:
             WALLPAPER_TARGET_KEY: "desktop",
             CACHE_LIMIT_KEY: 512,
             SEAMLESS_KEY: False,
+            SHOW_HELP_TEXT_KEY: True,
             SEAMLESS_BACKDROP_KEY: "blurred",
             ROTATION_SCHEDULE_KEY: "[]",
             LAYOUT_POSITIONS_KEY: "{}",
@@ -388,6 +390,7 @@ class _LayoutPreference:
             WALLPAPER_TARGET_KEY: self.get_string(WALLPAPER_TARGET_KEY, "desktop"),
             CACHE_LIMIT_KEY: self.get_int(CACHE_LIMIT_KEY, 512),
             SEAMLESS_KEY: self.get_boolean(SEAMLESS_KEY, False),
+            SHOW_HELP_TEXT_KEY: self.get_boolean(SHOW_HELP_TEXT_KEY, True),
             SEAMLESS_BACKDROP_KEY: self.get_string(SEAMLESS_BACKDROP_KEY, "blurred"),
             ROTATION_SCHEDULE_KEY: self.get_string(ROTATION_SCHEDULE_KEY, "[]"),
             LAYOUT_POSITIONS_KEY: self.get_string(LAYOUT_POSITIONS_KEY, "{}"),
@@ -405,7 +408,7 @@ class _LayoutPreference:
                 LAYOUT_POSITIONS_KEY, PLACEMENT_KEY, PLACEMENT_BACKGROUND_KEY,
             }:
                 self.set_string(key, value)
-            elif key in (FAVORITES_ONLY_KEY, SEAMLESS_KEY):
+            elif key in (FAVORITES_ONLY_KEY, SEAMLESS_KEY, SHOW_HELP_TEXT_KEY):
                 self.set_boolean(key, value)
             elif key in {
                 AUTO_ROTATE_INTERVAL_KEY, RANDOM_HISTORY_LIMIT_KEY, SCAN_DEPTH_KEY,
@@ -1568,6 +1571,7 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         )
         self._preference.connect_changed(CACHE_LIMIT_KEY, self._external_cache_limit)
         self._preference.connect_changed(SEAMLESS_KEY, self._external_seamless_changed)
+        self._preference.connect_changed(SHOW_HELP_TEXT_KEY, self._apply_hint_visibility)
         self._preference.connect_changed(
             SEAMLESS_BACKDROP_KEY, self._external_backdrop_changed
         )
@@ -1650,11 +1654,12 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
             self.stack.grab_focus()
 
     def _apply_hint_visibility(self):
-        enabled = self._preference.get_boolean(SEAMLESS_KEY, False)
+        seamless = self._preference.get_boolean(SEAMLESS_KEY, False)
+        show_help = self._preference.get_boolean(SHOW_HELP_TEXT_KEY, True)
         for layout in self._layouts.values():
             hint = getattr(layout, "hint_label", None)
             if hint is not None:
-                hint.set_visible(not enabled)
+                hint.set_visible(show_help and not seamless)
 
     def _set_search_visible(self, visible: bool):
         """Show/hide the search chip and keep the header toggle in sync."""
