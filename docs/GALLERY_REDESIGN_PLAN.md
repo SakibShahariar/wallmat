@@ -250,3 +250,13 @@ Before proposing a new feature or issue, check the source, README, [feature guid
 | Screenshots | Use only real captures from the running application. |
 
 *Last reviewed: 2026-12-10*
+
+
+## Related existing issues — do not duplicate
+
+These open issues already cover adjacent work. Coordinate with them rather than creating overlapping tickets:
+
+- [#77 — Redesign gallery layouts with stronger visual composition](https://github.com/SakibShahariar/wallmat/issues/77): primary gallery redesign and ambient background.
+- [#57 — Add per-monitor wallpaper support](https://github.com/SakibShahariar/wallmat/issues/57): the multi-monitor feasibility track in Phase 4.
+- [#67 — Add image-card accessibility labels and state](https://github.com/SakibShahariar/wallmat/issues/67) and [#54 — Add accessibility audit and fixes](https://github.com/SakibShahariar/wallmat/issues/54): coordinate accessibility improvements with these existing issues.
+- [#70 — Verify screenshot coverage and add a visual feature tour](https://github.com/SakibShahariar/wallmat/issues/70): use real GNOME captures after the redesign is visually validated.

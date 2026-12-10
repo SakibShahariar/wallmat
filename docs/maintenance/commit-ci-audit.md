@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `49f8cdd4280aefa4f72143e8887bb1c89cdf1bba`
+- Checkpoint SHA: `ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-10; range `44ccd15262f9..49f8cdd4280aefa4f72143e8887bb1c89cdf1bba` (27 commits). All 27 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
+- Last reviewed: 2026-12-10; range `44ccd15262f9..ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc` (30 commits). All 30 workflow runs observed green. One unintended source rollback in the documentation commit was caught by source review and corrected in subsequent commits; details below.
 
 ## Initial baseline
 
@@ -460,3 +460,14 @@ The current checkpoint is `6e4acb64f9c4621e6af6c816da90142aad00903c`. This ledge
 | `49f8cdd4280aefa4f72143e8887bb1c89cdf1bba` | `fix(gallery): clear stale backdrop after thumbnail decode failure` | green | 2026-12-10 | [48499284160](https://github.com/SakibShahariar/wallmat/actions/runs/48499284160) |
 
 These follow-up changes make the ambient layer expand correctly, avoid a strong reference from the global Adw style manager, and clear the previous backdrop if the newly selected image fails to decode. The source-validation workflow passed for each commit.
+
+
+## Final documentation follow-up 2026-12-10: `49f8cdd`..`ef7d11d`
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `c374a90856e7af5e109c132ea3d326547ed02f1a` | `docs: record ambient gallery hardening progress` | green | 2026-12-10 | [48499365076](https://github.com/SakibShahariar/wallmat/actions/runs/48499365076) |
+| `bd75b7f10e27adee5283e69ff12386ad9efacdc0` | `docs: distinguish existing color filtering from roadmap work` | green | 2026-12-10 | [48499430798](https://github.com/SakibShahariar/wallmat/actions/runs/48499430798) |
+| `ef7d11d0afdb37edf0c7f2dbfc97c7672e2c23fc` | `docs: list existing dominant-color filtering capability` | green | 2026-12-10 | [48499456789](https://github.com/SakibShahariar/wallmat/actions/runs/48499456789) |
+
+The follow-up includes the previous ledger checkpoint commit `c374a90`, a correction clarifying that dominant-color family filtering already exists, and an explicit list of related open issues to prevent duplicate tracking. All three workflows completed successfully.
