@@ -496,8 +496,9 @@ class RuntimeWiringTests(unittest.TestCase):
         source = (SRC / "widgets" / "desktop_preview.py").read_text(encoding="utf-8")
         self.assertIn("cache/wallpaper-chooser/thumbs", source)
         self.assertIn(".webp", source)
-        self.assertIn("os.path.isfile(thumb)", source)
-        self.assertIn("source = thumb", source)
+        self.assertIn("os.path.isfile(candidate)", source)
+        self.assertIn("thumb = candidate", source)
+        self.assertIn("full_resolution = GdkPixbuf.Pixbuf.new_from_file(path)", source)
 
     def test_thumbnail_fallback_never_uses_a_smaller_cached_image(self):
         source = (SRC / "widgets" / "thumbnail_loader.py").read_text(encoding="utf-8")
