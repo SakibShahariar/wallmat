@@ -144,7 +144,7 @@ The current blur is represented by a cached GSK render node built at a fixed 320
 
 Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).
 
-- [ ] Define shared visual tokens and behavior for cards, gaps, radii, selection, focus, hover and transitions.
+- [ ] Define shared visual tokens and behavior for cards, gaps, radii, selection, focus, hover and transitions.\n- [x] Add Hero Gallery, Editorial Grid and Cinematic Carousel as additional image-first compositions; keep the original eight layouts available.\n- [x] Reuse the bounded asynchronous thumbnail loader and preserve focus/selection separation in the new layouts.\n- [x] Register launch sizing and keyboard/assistive-technology descriptions for the new compositions.
 - [ ] Redesign the flagship layout with strong focal hierarchy, intentional negative space and robust image cropping.
 - [ ] Introduce the ambient wallpaper background described in section 1.
 - [ ] Make the ambient pipeline asynchronous, cached, bounded and safe against stale results.
