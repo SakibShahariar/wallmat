@@ -48,6 +48,14 @@ class RuntimeWiringTests(unittest.TestCase):
         names = module_level_names(SRC / "layouts" / "parallax_gallery.py")
         self.assertIn("os", names)
 
+    def test_stacked_deck_reloads_cards_when_restoring_focus(self):
+        source = (SRC / "layouts" / "stacked_deck.py").read_text(encoding="utf-8")
+        restore = source.split("def restore_position", 1)[1].split(
+            "def on_activate", 1
+        )[0]
+        self.assertIn("self._load_all_cards()", restore)
+        self.assertIn("self._print_focus()", restore)
+
     def test_stacked_deck_binds_accessible_name_helper(self):
         names = module_level_names(SRC / "layouts" / "stacked_deck.py")
         self.assertIn("wallpaper_accessible_name", names)
