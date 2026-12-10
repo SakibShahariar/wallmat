@@ -9,7 +9,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gsk", "4.0")
-from gi.repository import Gtk, Gdk, Graphene
+from gi.repository import Gtk, Gdk, Graphene, GObject
 
 from .base import WallLayout
 from widgets.thumbnail_loader import ThumbnailLoader
@@ -18,6 +18,10 @@ from widgets.gsk_utils import draw_texture_cover, get_accent_rgba, widget_has_ke
 
 class _CompositionCanvas(Gtk.Widget):
     __gtype_name__ = "WallmatCompositionCanvas"
+    __gsignals__ = {
+        "wallpaper-selected": (GObject.SignalFlags.RUN_FIRST, None, (str,)),
+        "wallpaper-focused": (GObject.SignalFlags.RUN_FIRST, None, (str,)),
+    }
 
     def __init__(self, mode):
         super().__init__()
@@ -34,7 +38,6 @@ class _CompositionCanvas(Gtk.Widget):
         self.loader = ThumbnailLoader(thumb_size=900 if mode == "hero" else 560,
                                       max_concurrent=2)
         self._rects = []
-        self._live = True
         click = Gtk.GestureClick()
         click.connect("released", self._on_click)
         self.add_controller(click)
@@ -43,13 +46,7 @@ class _CompositionCanvas(Gtk.Widget):
         keys.connect("key-pressed", self._on_key)
         self.add_controller(keys)
         self.set_cursor_from_name("pointer")
-        self.connect("unrealize", self._on_unrealize)
 
-    def _on_unrealize(self, *_):
-        self._live = False
-        for path in tuple(self.requested):
-            self.loader.cancel(path)
-        self.requested.clear()
 
     def set_paths(self, paths):
         for path in tuple(self.requested):
@@ -66,7 +63,6 @@ class _CompositionCanvas(Gtk.Widget):
             return
         self.focus = max(0, min(len(self.paths) - 1, index))
         self.queue_draw()
-        self.notify("has-focus")
 
     def _request(self, path):
         if path in self.textures or path in self.requested:
@@ -75,7 +71,7 @@ class _CompositionCanvas(Gtk.Widget):
 
         def ready(item_id, texture):
             self.requested.discard(item_id)
-            if self._live and item_id in self.paths:
+            if item_id in self.paths:
                 self.textures[item_id] = texture
                 self.queue_draw()
 
