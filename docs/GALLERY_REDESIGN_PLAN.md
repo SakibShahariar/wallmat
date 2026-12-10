@@ -1,0 +1,230 @@
+# Wallmat Gallery Redesign & Feature Roadmap
+
+> Living project plan. Update this document as decisions change and check off work only after it is implemented and verified. This is the shared reference for the gallery redesign inspired by Skwd-wall and the follow-on wallpaper features discussed for Wallmat.
+
+**Status:** Planning / source audit started  
+**Primary tracking issue:** [#77 — Redesign gallery layouts with stronger visual composition](https://github.com/SakibShahariar/wallmat/issues/77)  
+**Reference project:** [liixini/skwd-wall](https://github.com/liixini/skwd-wall) — visual inspiration only; it is Quickshell/Qt-based and is not a GNOME implementation to copy.
+
+---
+
+## 1. Product direction
+
+Wallmat should feel like a polished, image-first wallpaper workspace, not a collection of unrelated carousel demos on a flat solid background.
+
+The redesign should focus on:
+
+- **Atmosphere:** the currently selected wallpaper subtly informs the gallery surface through a low-resolution, softly blurred and darkened ambient image.
+- **Image-first composition:** wallpapers are the visual content. Give them deliberate scale, cropping, spacing, hierarchy and depth.
+- **Sharp foreground:** interactive wallpaper cards remain crisp and readable above the ambient surface.
+- **Quiet controls:** use restrained gradients/scrims only where text or controls need contrast. Avoid heavy opaque panels and excessive decoration.
+- **Coherent design language:** layouts can remain distinct, but should share spacing, card treatment, selection, focus, transitions and accessibility behavior.
+- **Responsive composition:** layouts should adapt to narrow and wide windows rather than relying on one screenshot-sized geometry.
+- **Native GTK feel:** use GTK4, GSK and libadwaita patterns that work on GNOME 51 / Wayland.
+
+### Ambient background behavior
+
+1. Derive a small background texture from the active/selected wallpaper.
+2. Downscale first, then blur and darken off the GTK main thread.
+3. Cache the result by source identity (path plus file metadata) and processing version.
+4. Use a generation/request token so a late result from an older selection can never replace the newest one.
+5. Crossfade only when animations are enabled; switch immediately when reduced motion is requested.
+6. Show a restrained theme-aware surface while the texture is loading or unavailable.
+7. In high-contrast mode, prefer clear theme surfaces, borders and focus indicators over decorative imagery.
+
+Do not blur the full GTK window or run a full-resolution blur every frame. This effect belongs inside Wallmat's own window; it is not GNOME Shell blur, a desktop wallpaper layer, or a compositor effect.
+
+---
+
+## 2. Current layout inventory
+
+These are the eight layouts already present in Wallmat. The images below are existing repository screenshots, not newly generated mockups. They are useful for comparison, but they are not proof of current runtime correctness; see [Screenshot coverage](SCREENSHOTS.md).
+
+### Split-Screen Preview
+
+![Split-Screen Preview](../screenshots/split_screen.png)
+
+Large selected-wallpaper preview above a compact thumbnail strip. Strong candidate for a practical, low-friction browsing mode and a baseline for the new visual system.
+
+### Stacked Deck
+
+![Stacked Deck](../screenshots/stacked_deck.png)
+
+Three layered cards with a clear focal card. Strong candidate for a distinctive, polished showcase layout; retain its simple interaction and low visible-card count.
+
+### Infinite Ribbon
+
+![Infinite Ribbon](../screenshots/infinite_ribbon.png)
+
+Continuous horizontal card strip. Keep only if its infinite navigation feels intentional and the selected item remains easy to identify.
+
+### Masonry Grid
+
+![Masonry Grid](../screenshots/masonry_grid.png)
+
+Dense, virtualized browsing surface. Preserve as the efficient option for large libraries; focus on image rhythm, consistent gutters and selection clarity rather than decorative motion.
+
+### Glassmorphism
+
+![Glassmorphism](../screenshots/glassmorphism.png)
+
+Currently uses translucent panels/opacity and an active-card treatment; it is not true backdrop blur. Reassess whether this deserves a separate layout or should become a restrained visual treatment used elsewhere. Avoid claiming real glass blur where GTK is only drawing translucent surfaces.
+
+### Parallax Gallery
+
+![Parallax Gallery](../screenshots/parallax_gallery.png)
+
+Already has separate foreground and background image layers with different scroll rates. Reassess the effect against the new ambient-background direction: avoid redundant layers, excessive image decoding, or motion that competes with the selected wallpaper.
+
+### Radial Fan
+
+![Radial Fan](../screenshots/radial_fan.png)
+
+Distinctive fan-shaped selector with bounded visible cards. The existing screenshot is mostly blank/clipped and is explicitly due for a real runtime recapture. Verify geometry and clipping before deciding whether to retain or retire it.
+
+### Cylindrical Ring
+
+![Cylindrical Ring](../screenshots/cylindrical_ring.png)
+
+3D-style cylindrical carousel implemented with 2D projection and bounded visible drawing. Keep only if it remains legible, responsive and visually worthwhile relative to its complexity/performance cost.
+
+### Preliminary layout decisions
+
+| Layout | Direction | Reason / next check |
+|---|---|---|
+| Split-Screen | **Redesign / baseline** | Strong practical hierarchy; make the preview and strip feel like one image-led surface. |
+| Stacked Deck | **Redesign / showcase candidate** | Clear focal point and simple composition; polish depth, crop and transition. |
+| Masonry Grid | **Retain and refine** | Useful high-density mode; preserve virtualization and fast browsing. |
+| Infinite Ribbon | **Evaluate, then refine or consolidate** | Ensure it adds a genuinely useful browsing mode beyond the ordinary carousel. |
+| Parallax Gallery | **Evaluate / likely simplify** | Existing two-layer parallax may overlap with the new ambient surface. |
+| Glassmorphism | **Evaluate / possible consolidation** | Current implementation is translucent-card styling, not actual backdrop blur. |
+| Radial Fan | **Fix geometry before decision** | Screenshot indicates clipping/blank output; verify live before retaining. |
+| Cylindrical Ring | **Evaluate against cost** | Interesting but complex; confirm visual payoff, resize behavior and performance. |
+
+These are provisional decisions, not removals already approved. Do not delete a layout simply to reduce the count: compare the real running UI, interaction quality, accessibility and performance first.
+
+---
+
+## 3. Agreed feature roadmap
+
+The following is the combined roadmap discussed so far. Existing features are listed as already present so they are not accidentally reimplemented as new work.
+
+### Phase 0 — Establish the baseline
+
+- [ ] Inspect all eight layout implementations and their shared widgets.
+- [ ] Run the existing test suite and record the baseline.
+- [ ] Capture each layout from the real app on GNOME 51 Wayland at a normal and narrow window size.
+- [ ] Record clipping, empty states, card scaling, selection/focus, motion, contrast and performance.
+- [ ] Decide which layouts to retain, consolidate or retire based on that evidence.
+
+### Phase 1 — Gallery visual redesign (primary)
+
+Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).
+
+- [ ] Define shared visual tokens and behavior for cards, gaps, radii, selection, focus, hover and transitions.
+- [ ] Redesign the flagship layout with strong focal hierarchy, intentional negative space and robust image cropping.
+- [ ] Introduce the ambient wallpaper background described in section 1.
+- [ ] Make the ambient pipeline asynchronous, cached, bounded and safe against stale results.
+- [ ] Bring retained layouts into the same visual system without making them identical.
+- [ ] Make layouts responsive at narrow and wide sizes.
+- [ ] Preserve keyboard, pointer and touchpad navigation; selection and keyboard focus must remain distinct.
+- [ ] Respect reduced motion, high contrast and accessible names/states.
+- [ ] Add automated tests for geometry/helpers, resize behavior, request races, navigation and model recycling where practical.
+- [ ] Run tests and performance checks; keep issue #77 open until real GNOME visual validation is complete.
+
+### Phase 2 — Wallpaper discovery and organization
+
+These are proposed follow-on capabilities, not all implemented today.
+
+- [ ] **Color-based browsing:** make extracted wallpaper colors useful for filtering and sorting, with clear color-family choices and reliable cached palette data.
+- [ ] **Wallhaven source:** investigate and add an optional Wallhaven catalog/search integration, including safe handling of API keys, pagination, filters, downloads and attribution/metadata.
+- [ ] **Directory monitoring:** detect added, removed or changed images while the app is open; debounce bursts and update the model without disrupting selection or blocking the UI.
+- [ ] **Smarter tagging:** investigate optional local image analysis/tagging through Ollama. It must remain opt-in, explain model/runtime requirements, and degrade cleanly when Ollama is absent.
+- [ ] **Image optimization:** offer explicit quality/size presets for imported or downloaded images. Never silently overwrite originals; make output location and format clear.
+
+### Phase 3 — Image effects and preview workflow
+
+- [ ] **Non-destructive image effects:** explore a previewable set of image adjustments/filters. Keep the source file unchanged unless the user explicitly exports a processed copy.
+- [ ] Make effect previews reversible (preview, apply/commit, discard/reset) and avoid decoding or processing full-resolution images on the GTK main thread.
+- [ ] Reuse the same image-processing pipeline for previews and any optional optimized/exported copy where appropriate.
+
+### Phase 4 — Advanced desktop integration feasibility
+
+These require prototypes and real GNOME testing before committing to a full feature.
+
+- [ ] **Video/animated wallpapers:** investigate a GNOME-aware extension or supported desktop integration. A fullscreen GTK window is not a reliable way to place video behind desktop windows on Wayland.
+- [ ] **Per-monitor wallpapers:** investigate GNOME support and the existing [issue #57](https://github.com/SakibShahariar/wallmat/issues/57). Stock GNOME's global wallpaper setting does not provide a dependable generic per-monitor API; prototype the actual target environment before designing the UI.
+- [ ] **Animated transitions:** test whether transitions between still wallpapers can be polished without high CPU/GPU use or compromising responsiveness. Keep reduced-motion behavior immediate.
+- [ ] Keep compositor-specific or Quickshell-specific effects out of the core GTK implementation unless a supported GNOME integration is proven.
+
+---
+
+## 4. Existing capabilities — do not rebuild these
+
+Wallmat already includes substantial functionality. Improvements should integrate with these systems rather than creating parallel implementations:
+
+- Eight gallery layouts and a shared thumbnail-loading/caching pipeline.
+- Favorites, collections, tags, search, sorting and folder switching.
+- Full-screen preview with zoom and pan.
+- Wallpaper application through the XDG Wallpaper portal / GNOME fallback.
+- Optional Matugen color generation and preview.
+- Timed rotation, schedules, random selection and wallpaper history.
+- Keyboard navigation, backup and restore.
+- Wikimedia Commons catalog support.
+- Accessibility helpers and reduced-motion handling in several custom layouts.
+
+Before proposing a new feature or issue, check the source, README, [feature guide](FEATURES.md), settings and open issues. Improve or extend an existing capability when that is the correct solution.
+
+---
+
+## 5. Technical and platform constraints
+
+- **Target:** GTK4 + libadwaita, GNOME 51, Wayland.
+- **Rendering:** use GTK snapshots/GSK and ordinary GTK widgets; avoid relying on Quickshell, Qt/QML, layer-shell or compositor-only APIs.
+- **Threading:** file scanning, image decoding, blur, palette extraction and optional AI work must not block the GTK main thread.
+- **Memory/performance:** preserve list/grid virtualization, bounded worker pools, thumbnail sizing and cache limits. Avoid keeping a full-resolution texture for every wallpaper.
+- **Async correctness:** cancellation must invalidate queued and already-running results; selection changes must not display stale ambient images.
+- **Accessibility:** meaningful accessible names/states, visible focus, keyboard navigation, high-contrast support and reduced-motion behavior are required.
+- **Privacy/consent:** local AI analysis is optional and local; remote catalogs are explicit user actions. Do not silently upload a user's wallpaper library.
+- **File safety:** preserve originals. Any generated or optimized file must have a predictable destination and must not overwrite source images by default.
+- **Fallbacks:** every optional integration must remain usable when its external service, executable, model or portal is unavailable.
+
+---
+
+## 6. Validation and release rules
+
+- Real application screenshots only. Never use generated mockups as evidence of implemented UI.
+- Capture the app after thumbnails and transitions settle, without hover artifacts or partial loading.
+- Test both a normal window and a narrow window; include large wallpaper libraries where virtualization matters.
+- Inspect screenshots at their actual README display size.
+- Run the full available test suite and relevant static/runtime checks after code changes.
+- A passing unit test does not prove GNOME, Wayland, accessibility, visual quality or hardware performance.
+- Keep issues open when live-session, hardware or manual validation remains outstanding.
+- Update [docs/SCREENSHOTS.md](SCREENSHOTS.md) and README images only after capturing and inspecting the real application.
+
+### Completion checklist
+
+- [ ] Layout audit and visual direction are evidence-based.
+- [ ] Flagship redesign and ambient background are implemented.
+- [ ] Retained layouts are visually coherent and individually useful.
+- [ ] Tests and performance checks pass.
+- [ ] GNOME 51 Wayland visual and interaction validation is recorded.
+- [ ] Documentation screenshots reflect the verified application.
+- [ ] Remaining advanced integrations have explicit feasibility decisions.
+
+---
+
+## 7. Decision log
+
+| Decision | Current agreement |
+|---|---|
+| Visual reference | Skwd-wall is inspiration for composition/atmosphere, not code or platform compatibility. |
+| Gallery background | Move away from a flat solid canvas toward a subtle ambient image derived from the selected wallpaper. |
+| Foreground | Keep cards sharp, legible and clearly selectable. |
+| Blur implementation | Process a small derived texture asynchronously; do not blur the full window or full-resolution image every frame. |
+| Accessibility | Reduced motion and high contrast take priority over decorative effects. |
+| Platform boundary | GTK app surface only; desktop-level video/per-monitor behavior needs separate GNOME feasibility work. |
+| Layout count | Quality and meaningful differences matter more than preserving all eight layouts. |
+| Screenshots | Use only real captures from the running application. |
+
+*Last reviewed: 2026-12-10*
