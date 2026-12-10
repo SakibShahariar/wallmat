@@ -186,6 +186,7 @@ Wallmat already includes substantial functionality. Improvements should integrat
 
 - Eight gallery layouts and a shared thumbnail-loading/caching pipeline.
 - Favorites, collections, tags, search, sorting and folder switching.
+- Dominant-color family filtering and palette extraction/cache.
 - Full-screen preview with zoom and pan.
 - Wallpaper application through the XDG Wallpaper portal / GNOME fallback.
 - Optional Matugen color generation and preview.
