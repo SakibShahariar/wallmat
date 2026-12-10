@@ -347,7 +347,8 @@ class RuntimeWiringTests(unittest.TestCase):
                      "_set_window_title", "set_show_end_title_buttons"):
             self.assertIn(name, source)
         self.assertIn("self._toolbar_view.set_content(content)", source)
-        self.assertIn("self.set_content(self._toolbar_view)", source)
+        self.assertIn("window_overlay.add_overlay(self._toolbar_view)", source)
+        self.assertIn("self.set_content(window_overlay)", source)
         self.assertIn('self._header_bar.set_visible(not self._plain and not enabled)', source)
         self.assertIn("headerbar.background", source)
         self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION", source)
