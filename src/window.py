@@ -710,6 +710,8 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         # Empty-state message covers both an empty directory and a filter
         # with no matching filenames.
         content_overlay = Gtk.Overlay()
+        content_overlay.set_hexpand(True)
+        content_overlay.set_vexpand(True)
         self._ambient_background = AmbientBackground()
         content_overlay.set_child(self._ambient_background)
         self.stack.add_css_class("wallmat-gallery-stack")
