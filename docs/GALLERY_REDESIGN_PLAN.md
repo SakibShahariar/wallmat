@@ -117,6 +117,22 @@ The following is the combined roadmap discussed so far. Existing features are li
 - [ ] Record clipping, empty states, card scaling, selection/focus, motion, contrast and performance.
 - [ ] Decide which layouts to retain, consolidate or retire based on that evidence.
 
+### Current implementation status — 2026-12-10
+
+The first ambient-background foundation is now implemented on `main`:
+
+- [x] Add a non-interactive ambient surface behind the shared gallery stack.
+- [x] Load a 320px thumbnail asynchronously through the existing `ThumbnailLoader` and its disk cache.
+- [x] Invalidate stale requests with a monotonic generation token, including the A → B → A selection case.
+- [x] Use a subtle selection crossfade and cache the blurred GSK render nodes so the blur node is not rebuilt on each animation frame.
+- [x] Fall back to a theme surface and suppress decorative imagery in high-contrast mode.
+- [x] Respect the GNOME animations preference and skip transitions when reduced motion is enabled.
+- [x] Add dependency-light unit tests for request ordering and stale-result invalidation.
+
+Implementation commits: [`b96ba51`](https://github.com/SakibShahariar/wallmat/commit/b96ba510c2b1a3425068ea3d36f21927c696eddb) and [`ecc260d`](https://github.com/SakibShahariar/wallmat/commit/ecc260d71de3fd1a9a157688de32047dac34fe62). Both passed the repository's compile, unit-test and GSettings workflow.
+
+**Still unverified:** actual rendering, transparency of every retained layout, visual quality, resize behavior, and performance in a live GNOME 51 Wayland session. The current implementation is a foundation, not completion of issue #77.
+
 ### Phase 1 — Gallery visual redesign (primary)
 
 Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).

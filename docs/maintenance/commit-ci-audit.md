@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `44ccd15262f9`
+- Checkpoint SHA: `ecc260d71de3fd1a9a157688de32047dac34fe62`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-11-20; range `3d3c989b3e17ebb20ab665091da6fae3c1894387..ad39f10bd0fcd7971df9646a9e13e93bab517fe0` (14 commits). All observed green. Next session: review commits after this checkpoint and carry forward any unresolved red/pending entries.
+- Last reviewed: 2026-12-10; range `44ccd15262f9..ecc260d71de3fd1a9a157688de32047dac34fe62` (20 commits). All 20 observed green. Next session: review commits after this checkpoint and carry forward any unresolved red/pending entries.
 
 ## Initial baseline
 
@@ -379,3 +379,33 @@ unclassified historical failures, not implicit passes or active regressions.
 | `deb20afe289e` | `fix(plain): always define the plain-mode exit status` | green | 2026-11-20 | 44723719108 |
 | `dda4cf6cb8d7` | `design(icon): modern gradient wallpaper-stack app icon` | green | 2026-11-20 | 44731440827 |
 | `ad39f10bd0fc` | `fix(installer): seed hicolor index so launcher icons resolve` | green | 2026-11-20 | 44736418412 |
+
+
+## Reviewed range 2026-12-10: `44ccd15`..`ecc260d`
+
+All 20 commits after the previous checkpoint were matched to their GitHub Actions workflow runs. Every run completed successfully; no red, pending, or unavailable results were observed in this range.
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `506185dab98c33137282cb21a34768d7af25facf` | `docs: audit commit CI range through 44ccd15` | green | 2026-12-10 | [45044137169](https://github.com/SakibShahariar/wallmat/actions/runs/45044137169) |
+| `0ea7afc086478831b22f3ca699ef589b678edd32` | `style: remove settings duplicates from the hamburger menu` | green | 2026-12-10 | [45046397695](https://github.com/SakibShahariar/wallmat/actions/runs/45046397695) |
+| `e3c936f4c40da2b8bb75e8cf67e67d41a8c8ace7` | `refactor: use a native Gio.Menu for the hamburger menu` | green | 2026-12-10 | [45047534250](https://github.com/SakibShahariar/wallmat/actions/runs/45047534250) |
+| `7b7f9f8790a310da85716245b5910dd29f3a38a0` | `style: flatten the hamburger menu into one list` | green | 2026-12-10 | [45048118395](https://github.com/SakibShahariar/wallmat/actions/runs/45048118395) |
+| `dc4bd8748badd6c5b147d6bd4eb6fd60a347360a` | `refactor: convert all custom dialogs to Libadwaita` | green | 2026-12-10 | [45049571595](https://github.com/SakibShahariar/wallmat/actions/runs/45049571595) |
+| `57ff4c03fe00926baf64ffa63d31613fab02261a` | `style: use Adwaita rows in the schedule editor` | green | 2026-12-10 | [45050324897](https://github.com/SakibShahariar/wallmat/actions/runs/45050324897) |
+| `dc5668dbac2226d62a97f776fe33f05364cf2512` | `style: finish Libadwaita conversion across all dialogs and filters` | green | 2026-12-10 | [45052030226](https://github.com/SakibShahariar/wallmat/actions/runs/45052030226) |
+| `1d4142b2bcfc40f43085a770dadfbabf8d92b3ec` | `style: remove the now-dead popover CSS workaround` | green | 2026-12-10 | [45054343314](https://github.com/SakibShahariar/wallmat/actions/runs/45054343314) |
+| `43b54bf11a0de3005df16898d5f442643a82c3a4` | `style: make the online catalog page fully Libadwaita` | green | 2026-12-10 | [45057219429](https://github.com/SakibShahariar/wallmat/actions/runs/45057219429) |
+| `3d6de63a1387ced0dbf02c6a7e1bd788fa11c49d` | `fix(catalog): correct the result list container and message-dialog parent` | green | 2026-12-10 | [45089584013](https://github.com/SakibShahariar/wallmat/actions/runs/45089584013) |
+| `b0dadb01383bbf4163bc11803e4bfac2d51c9607` | `feat(catalog): show wallpaper thumbnails in search results` | green | 2026-12-10 | [45090764086](https://github.com/SakibShahariar/wallmat/actions/runs/45090764086) |
+| `09680de73a2760411fbef6f05e4510ceec3fc821` | `style(catalog): enlarge result thumbnails to 192x120` | green | 2026-12-10 | [45091528636](https://github.com/SakibShahariar/wallmat/actions/runs/45091528636) |
+| `bf4870e260a5f981369c9022e933928019985b4a` | `style(catalog): use large 360x220 wallpaper previews` | green | 2026-12-10 | [45091948336](https://github.com/SakibShahariar/wallmat/actions/runs/45091948336) |
+| `ccb753a8ef03769e149afcddeb2f6932dc5e9003` | `fix(catalog): make previews fill their frame and fix two parent bugs` | green | 2026-12-10 | [45093046420](https://github.com/SakibShahariar/wallmat/actions/runs/45093046420) |
+| `53ef3c55152cf1a9f09511f9f20baf9e20c44cd0` | `perf(catalog): bound preview cache and validate redirect hosts` | green | 2026-12-10 | [45093888232](https://github.com/SakibShahariar/wallmat/actions/runs/45093888232) |
+| `fe83a93f39728f5f548ee631f2beba2130b74744` | `perf(ui): debounce carousel prominence updates during bulk binds` | green | 2026-12-10 | [45095350189](https://github.com/SakibShahariar/wallmat/actions/runs/45095350189) |
+| `962a28105682656d649e0cf84e7fffebee43dae6` | `docs: add gallery redesign and feature roadmap` | green | 2026-12-10 | [48498430677](https://github.com/SakibShahariar/wallmat/actions/runs/48498430677) |
+| `3db2a65669aa4506563e4192786a68b762e14158` | `docs: link gallery redesign roadmap from README` | green | 2026-12-10 | [48498520477](https://github.com/SakibShahariar/wallmat/actions/runs/48498520477) |
+| `b96ba510c2b1a3425068ea3d36f21927c696eddb` | `feat(gallery): add ambient selected-wallpaper backdrop` | green | 2026-12-10 | [48498743182](https://github.com/SakibShahariar/wallmat/actions/runs/48498743182) |
+| `ecc260d71de3fd1a9a157688de32047dac34fe62` | `perf(gallery): cache blurred ambient render nodes` | green | 2026-12-10 | [48498784511](https://github.com/SakibShahariar/wallmat/actions/runs/48498784511) |
+
+The four commits from this session are included in the range: the gallery roadmap, README link, ambient-background implementation, and blurred-render-node cache. Their source-validation runs all completed green. This ledger update is itself a new commit and will be included in the next incremental audit.
