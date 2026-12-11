@@ -657,14 +657,28 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         # thread. Keyed by path; replaced wholesale on each completed scan.
         self._mtime_index: dict[str, tuple[int, int]] = {}
         self._resolution_cache: dict[str, tuple[tuple[int, int], tuple[int, int] | None]] = {}
-        # All sorting/filtering lives in one popover so the window shows only
-        # the wallpaper view and the primary action.
+        # A compact, purpose-built GTK4 filter panel. Preferences rows are
+        # intended for settings pages; the popover uses native GTK controls
+        # with consistent labels and a bounded scroll area instead.
         filters_popover = Gtk.Popover()
-        filters_group = Adw.PreferencesGroup()
-        filters_group.set_title("Sort and filter")
-        filters_popover.set_child(filters_group)
+        filters_content = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL, spacing=12
+        )
+        filters_content.set_margin_top(16)
+        filters_content.set_margin_bottom(16)
+        filters_content.set_margin_start(16)
+        filters_content.set_margin_end(16)
+        filters_content.set_size_request(340, -1)
+        filters_scroll = Gtk.ScrolledWindow()
+        filters_scroll.set_policy(
+            Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC
+        )
+        filters_scroll.set_max_content_height(520)
+        filters_scroll.set_propagate_natural_height(True)
+        filters_scroll.set_child(filters_content)
+        filters_popover.set_child(filters_scroll)
         self._filters_popover = filters_popover
-        self._filters_box = filters_group
+        self._filters_box = filters_content
 
         filters_child = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         filters_child.append(Gtk.Image.new_from_icon_name("tune-symbolic"))
@@ -679,8 +693,28 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         self.filters_button.add_css_class("flat")
         self._header_bar.pack_start(self.filters_button)
 
-        self.sort_selector = Adw.ComboRow()
-        self.sort_selector.set_title("Sort by")
+        def add_filter_heading(title):
+            heading = Gtk.Label(label=title)
+            heading.set_xalign(0.0)
+            heading.add_css_class("heading")
+            filters_content.append(heading)
+
+        def add_filter_row(title, selector):
+            row = Gtk.Box(
+                orientation=Gtk.Orientation.HORIZONTAL, spacing=12
+            )
+            label = Gtk.Label(label=title)
+            label.set_xalign(0.0)
+            label.set_hexpand(True)
+            label.set_mnemonic_widget(selector)
+            selector.set_hexpand(False)
+            selector.set_size_request(176, -1)
+            row.append(label)
+            row.append(selector)
+            filters_content.append(row)
+
+        add_filter_heading("Sort")
+        self.sort_selector = Gtk.DropDown()
         self.sort_selector.set_model(Gtk.StringList.new([
             "Name (A–Z)", "Newest first", "Oldest first",
             "Resolution (largest first)", "Random order", "Folder groups"
@@ -691,41 +725,73 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
             )
         )
         self.sort_selector.connect("notify::selected", self._on_sort_selected)
-        filters_group.add(self.sort_selector)
+        add_filter_row("Sort by", self.sort_selector)
 
-        self.favorites_filter = Adw.SwitchRow()
-        self.favorites_filter.set_title("Favorites only")
-        self._favorites_chip_icon = Gtk.Image.new_from_icon_name("non-starred-symbolic")
-        self.favorites_filter.add_prefix(self._favorites_chip_icon)
+        add_filter_heading("Filters")
+        favorites_row = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL, spacing=12
+        )
+        self._favorites_chip_icon = Gtk.Image.new_from_icon_name(
+            "non-starred-symbolic"
+        )
+        favorites_row.append(self._favorites_chip_icon)
+        favorites_label = Gtk.Label(label="Favorites only")
+        favorites_label.set_xalign(0.0)
+        favorites_label.set_hexpand(True)
+        self.favorites_filter = Gtk.Switch()
+        self.favorites_filter.set_valign(Gtk.Align.CENTER)
         self.favorites_filter.set_active(self._favorites_only)
-        self.favorites_filter.set_tooltip_text("Show only favorite wallpapers")
-        self.favorites_filter.connect("notify::active", self._on_favorites_filter_toggled)
-        filters_group.add(self.favorites_filter)
+        self.favorites_filter.set_tooltip_text(
+            "Show only favorite wallpapers"
+        )
+        favorites_label.set_mnemonic_widget(self.favorites_filter)
+        self.favorites_filter.connect(
+            "notify::active", self._on_favorites_filter_toggled
+        )
+        favorites_row.append(favorites_label)
+        favorites_row.append(self.favorites_filter)
+        filters_content.append(favorites_row)
 
         self._tag_filter_values = [None]
         self._updating_tag_filter = False
-        self.tag_filter = Adw.ComboRow()
-        self.tag_filter.set_title("Tag")
+        self.tag_filter = Gtk.DropDown()
         self.tag_filter.set_model(Gtk.StringList.new(["All tags"]))
         self.tag_filter.connect("notify::selected", self._on_tag_filter_changed)
-        filters_group.add(self.tag_filter)
+        add_filter_row("Tag", self.tag_filter)
 
         self._color_families = [None, *FAMILIES]
-        self.color_filter = Adw.ComboRow()
-        self.color_filter.set_title("Color")
+        self.color_filter = Gtk.DropDown()
         self.color_filter.set_model(Gtk.StringList.new(
             ["All colors", *[name.title() for name in FAMILIES]]
         ))
         self.color_filter.connect("notify::selected", self._on_color_filter_changed)
-        filters_group.add(self.color_filter)
+        add_filter_row("Color", self.color_filter)
 
         self._collection_selector_values = [None]
         self._updating_collection_selector = False
-        self.collection_selector = Adw.ComboRow()
-        self.collection_selector.set_title("Collection")
-        self.collection_selector.set_model(Gtk.StringList.new(["Current folder"]))
-        self.collection_selector.connect("notify::selected", self._on_collection_selected)
-        filters_group.add(self.collection_selector)
+        self.collection_selector = Gtk.DropDown()
+        self.collection_selector.set_model(
+            Gtk.StringList.new(["Current folder"])
+        )
+        self.collection_selector.connect(
+            "notify::selected", self._on_collection_selected
+        )
+        add_filter_row("Collection", self.collection_selector)
+
+        self._recent_paths: list[str] = []
+        self._recent_selector = Gtk.DropDown()
+        self._recent_selector.set_model(
+            Gtk.StringList.new(["No recent wallpapers"])
+        )
+        self._recent_selector.set_sensitive(False)
+        self._recent_selector.set_tooltip_text(
+            "Reopen a recently selected wallpaper"
+        )
+        self._recent_selector.connect(
+            "notify::selected", self._on_recent_selected
+        )
+        add_filter_heading("Recently used")
+        add_filter_row("Wallpaper", self._recent_selector)
 
         # Empty-state message covers both an empty directory and a filter
         # with no matching filenames.
