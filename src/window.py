@@ -816,15 +816,6 @@ class WallpaperChooserWindow(Adw.ApplicationWindow):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         content.append(self.search_entry)
 
-        self._recent_paths: list[str] = []
-        self._recent_selector = Adw.ComboRow()
-        self._recent_selector.set_title("Recent")
-        self._recent_selector.set_model(Gtk.StringList.new(["No recent wallpapers"]))
-        self._recent_selector.set_sensitive(False)
-        self._recent_selector.set_tooltip_text("Reopen a recently selected wallpaper")
-        self._recent_selector.connect("notify::selected", self._on_recent_selected)
-        filters_group.add(self._recent_selector)
-
         self._metadata_row = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL, spacing=8
         )
