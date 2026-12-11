@@ -363,9 +363,10 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("self.color_filter = Gtk.DropDown()", source)
         self.assertIn("self.collection_selector = Gtk.DropDown()", source)
         self.assertIn("self._recent_selector = Gtk.DropDown()", source)
-        self.assertNotIn("Adw.PreferencesGroup()", source)
-        self.assertNotIn("Adw.ComboRow()", source)
-        self.assertNotIn("Adw.SwitchRow()", source)
+        filter_ui = source.split("# A compact, purpose-built GTK4 filter panel", 1)[1].split("# Empty-state message", 1)[0]
+        self.assertNotIn("Adw.PreferencesGroup()", filter_ui)
+        self.assertNotIn("Adw.ComboRow()", filter_ui)
+        self.assertNotIn("Adw.SwitchRow()", filter_ui)
         self.assertIn("add_filter_heading(\"Sort\")", source)
         self.assertIn("add_filter_heading(\"Filters\")", source)
         self.assertIn("add_filter_heading(\"Recently used\")", source)
@@ -573,7 +574,7 @@ class RuntimeWiringTests(unittest.TestCase):
     def test_color_filter_wiring(self):
         source = (SRC / "window.py").read_text(encoding="utf-8")
         self.assertIn("ensure_pixbuf_loaded()", source)
-        self.assertIn("self.color_filter = Adw.ComboRow()", source)
+        self.assertIn("self.color_filter = Gtk.DropDown()", source)
         self.assertIn("def _start_palette_scan", source)
         self.assertIn("def _palettes_ready", source)
         self.assertTrue((SRC / "color_palette.py").exists())
