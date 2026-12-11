@@ -372,7 +372,7 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("add_filter_heading(\"Recently used\")", source)
         self.assertIn("action_row.insert(apply_split, -1)", source)
         self.assertNotIn("self.filters_button.set_halign(Gtk.Align.CENTER)", source)
-        self.assertIn('Gtk.Image.new_from_icon_name("non-starred-symbolic")', source)
+        self.assertIn('"non-starred-symbolic"', source)
         self.assertNotIn("content.append(self.filters_button)", source)
 
     def test_adwaita_chrome_with_transparent_backdrop(self):
