@@ -111,7 +111,10 @@ A layered depth carousel with a dominant center card and receding neighbors. Ret
 | Parallax Gallery | **Evaluate / likely simplify** | Existing two-layer parallax may overlap with the new ambient surface. |
 | Glassmorphism | **Evaluate / possible consolidation** | Current implementation is translucent-card styling, not actual backdrop blur. |
 | Radial Fan | **Fix geometry before decision** | Screenshot indicates clipping/blank output; verify live before retaining. |
-| Cylindrical Ring | **Evaluate against cost** | Interesting but complex; confirm visual payoff, resize behavior and performance. |\n| Hero Gallery | **Retain and refine** | Practical full-size focal image and thumbnail rail; verify responsive rail sizing. |\n| Editorial Grid | **Fix and refine** | Asymmetric composition; source audit found lower-row tiles were clipped by an incorrect height calculation. |\n| Cinematic Carousel | **Evaluate and refine** | Distinctive depth treatment; verify edge clipping, selection and focus behavior. |
+| Cylindrical Ring | **Evaluate against cost** | Keep side cards visible at compact widths; verify visual payoff, resize behavior and performance. |
+| Hero Gallery | **Retain and refine** | Practical full-size focal image and thumbnail rail; verify responsive rail sizing. |
+| Editorial Grid | **Fix and refine** | Asymmetric composition; source audit found lower-row tiles were clipped by an incorrect height calculation. |
+| Cinematic Carousel | **Evaluate and refine** | Distinctive depth treatment; verify edge clipping, selection and focus behavior. |
 
 These are provisional decisions, not removals already approved. Do not delete a layout simply to reduce the count: compare the real running UI, interaction quality, accessibility and performance first.
 
@@ -293,3 +296,7 @@ These open issues already cover adjacent work. Coordinate with them rather than 
 - Found and fixed Editorial Grid's lower-row height calculation. It had been derived from the smaller upper-right tile's vertical position even though the lower tiles start below the larger lead image, causing bottom clipping.
 - Extracted composition geometry into a dependency-light helper and added responsive bounds/non-overlap tests across narrow, standard and wide canvas sizes.
 - Automated verification is running on the pushed commits. Real GNOME 51 Wayland screenshot, resize, motion and visual-quality validation remains outstanding.
+
+
+- Expanded Hero Gallery and Editorial Grid geometry tests to cover compact allocations down to 1×1; CI exposed and verified the removal of a lower-tile minimum that exceeded short canvases.
+- The Cylindrical Ring radius is being adjusted so its side cards remain visible at the layout's minimum width rather than collapsing to a single center card.

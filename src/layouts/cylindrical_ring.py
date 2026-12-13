@@ -32,6 +32,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk, Graphene, GLib
 
 from .base import WallLayout
+from .ring_geometry import ring_radius
 from announce import say
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.accessibility import wallpaper_accessible_name
@@ -283,7 +284,7 @@ class _RingWidget(Gtk.Widget):
     # -- geometry helpers --
 
     def _radius(self):
-        return max(120.0, self.get_width() * 0.36)
+        return ring_radius(self.get_width())
 
     def _card_angle(self):
         return (CARD_WIDTH * CARD_GAP) / self._radius()
