@@ -11,7 +11,7 @@ import itertools
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gio, GObject
+from gi.repository import Gtk, Gio, GObject, Gdk
 
 from .base import WallLayout
 from widgets.skewed_card import SkewedCard, natural_width
