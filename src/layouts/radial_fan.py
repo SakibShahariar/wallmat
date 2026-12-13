@@ -76,7 +76,7 @@ class _FanWidget(Gtk.Widget):
         self._rels: list[int] = []
         self._loader = ThumbnailLoader(thumb_size=320)  # cards render at 120x160
         self._front = 0
-        self._selection = 0  # path index last explicitly selected
+        self._selection = -1  # no committed selection until Enter or click
         self._hovered = False
         self.on_focus = None
         self._update_accessible_summary()
@@ -114,10 +114,14 @@ class _FanWidget(Gtk.Widget):
             description = "No wallpapers. Use Left and Right to browse; press Enter to select."
         else:
             focused = wallpaper_accessible_name(self._paths[self._front])
-            selected = wallpaper_accessible_name(self._paths[self._selection])
+            selected = (
+                wallpaper_accessible_name(self._paths[self._selection])
+                if 0 <= self._selection < len(self._paths) else None
+            )
             label = f"Radial fan: {focused}"
+            selection = f"Selected wallpaper: {selected}." if selected else "No wallpaper selected."
             description = (
-                f"Keyboard focus: {focused}. Selected wallpaper: {selected}. "
+                f"Keyboard focus: {focused}. {selection} "
                 "Use Left and Right to browse; press Enter to select."
             )
         self.update_property(
@@ -138,7 +142,7 @@ class _FanWidget(Gtk.Widget):
             self._loader.cancel(path)
         self._requested.clear()
         self._front = 0
-        self._selection = 0
+        self._selection = -1
         self._update_accessible_summary()
         self.queue_draw()
 

@@ -76,7 +76,7 @@ class _RingWidget(Gtk.Widget):
         self._center_unit = 0.0
         self._target_center: float | None = None
         self._anim_source = None
-        self._selection = 0
+        self._selection = -1
         # Initialized here (not just inside set_paths()) so it's never
         # undefined between construction and the first set_paths() call —
         # previously only set inside set_paths(), which happened to always
@@ -126,10 +126,14 @@ class _RingWidget(Gtk.Widget):
             description = "No wallpapers. Use Left and Right to browse; press Enter to select."
         else:
             focused = wallpaper_accessible_name(self._paths[self._focus])
-            selected = wallpaper_accessible_name(self._paths[self._selection])
+            selected = (
+                wallpaper_accessible_name(self._paths[self._selection])
+                if 0 <= self._selection < len(self._paths) else None
+            )
             label = f"Cylindrical ring: {focused}"
+            selection = f"Selected wallpaper: {selected}." if selected else "No wallpaper selected."
             description = (
-                f"Keyboard focus: {focused}. Selected wallpaper: {selected}. "
+                f"Keyboard focus: {focused}. {selection} "
                 "Use Left and Right to browse; press Enter to select."
             )
         self.update_property(

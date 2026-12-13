@@ -82,6 +82,14 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("original eight", screenshots)
         self.assertIn("no dedicated screenshot yet", screenshots)
 
+
+    def test_radial_and_cylindrical_start_without_committed_selection(self):
+        for name in ("radial_fan", "cylindrical_ring"):
+            source = (SRC / "layouts" / f"{name}.py").read_text(encoding="utf-8")
+            self.assertIn("self._selection = -1", source, name)
+            self.assertIn("No wallpaper selected.", source, name)
+            self.assertIn("0 <= self._selection < len(self._paths)", source, name)
+
     def test_modern_compositions_expose_focused_and_selected_accessibility_state(self):
         source = (SRC / "layouts" / "modern_compositions.py").read_text(encoding="utf-8")
         self.assertIn("Selected wallpaper:", source)
