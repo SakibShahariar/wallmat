@@ -11,9 +11,10 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gsk", "4.0")
-from gi.repository import Gtk, Gdk, Graphene, GObject
+from gi.repository import Gtk, Gdk, Graphene, Gsk, GObject
 
 from .base import WallLayout
+from .composition_geometry import layout_rects as composition_rects
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.gsk_utils import draw_texture_cover, get_accent_rgba, widget_has_keyboard_focus
 
@@ -97,62 +98,9 @@ class _CompositionCanvas(Gtk.Widget):
         self.loader.request(path, path, ready)
 
     def _layout_rects(self, width, height):
-        n = len(self.paths)
-        if not n or width < 1 or height < 1:
-            return []
-        gap = max(8, min(16, width * 0.012))
-        rects = []
-        if self.mode == "hero":
-            hero_h = max(height * 0.56, height - 190)
-            rects.append((gap, gap, width - 2 * gap, hero_h - gap, self.focus))
-            strip_y = hero_h + gap
-            candidates = [index for index in range(n) if index != self.focus]
-            count = min(6, len(candidates))
-            thumb_w = (width - gap * (count + 1)) / max(1, count)
-            start = max(0, min(self.focus - count // 2, len(candidates) - count))
-            for slot in range(count):
-                idx = candidates[start + slot]
-                rects.append((gap + slot * (thumb_w + gap), strip_y,
-                              thumb_w, max(90, height - strip_y - gap), idx))
-        elif self.mode == "editorial":
-            # An editorial lead image with a deliberately uneven supporting grid.
-            lead_w = width * 0.57
-            lead_h = height * 0.64
-            rects.append((gap, gap, lead_w - gap, lead_h - gap, self.focus))
-            right_x = lead_w + gap
-            right_w = width - right_x - gap
-            top_h = height * 0.36
-            if n > 1:
-                rects.append((right_x, gap, right_w, top_h, (self.focus + 1) % n))
-            lower_y = top_h + gap * 2
-            lower_h = height - lower_y - gap
-            left_w = (width - 3 * gap) * 0.42
-            if n > 2:
-                rects.append((gap, lead_h + gap, left_w, lower_h,
-                              (self.focus + 2) % n))
-            if n > 3:
-                rects.append((left_w + gap * 2, lead_h + gap,
-                              width - left_w - 3 * gap, lower_h,
-                              (self.focus + 3) % n))
-            if n > 4:
-                # Fifth image appears as a narrow top-left accent tile.
-                rects.append((lead_w + gap, top_h + gap * 2,
-                              right_w * 0.48, max(1, lower_h * 0.36),
-                              (self.focus + 4) % n))
-        else:
-            # Cinematic depth carousel. Center card is largest; neighbors recede.
-            card_w = min(width * 0.54, height * 1.05)
-            card_h = min(height * 0.78, card_w * 0.68)
-            cx, cy = width / 2, height / 2
-            for rel in (2, -2, 1, -1, 0):
-                idx = self.focus + rel
-                if 0 <= idx < n:
-                    scale = 0.58 if abs(rel) == 2 else (0.78 if abs(rel) == 1 else 1)
-                    w, h = card_w * scale, card_h * scale
-                    x = cx + rel * card_w * 0.43 - w / 2
-                    y = cy - h / 2 + (abs(rel) * 8)
-                    rects.append((x, y, w, h, idx))
-        return rects
+        return composition_rects(
+            self.mode, width, height, len(self.paths), self.focus
+        )
 
     def do_measure(self, orientation, for_size):
         if orientation == Gtk.Orientation.HORIZONTAL:
