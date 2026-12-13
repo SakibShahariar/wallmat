@@ -36,7 +36,10 @@ A GTK4 / libadwaita wallpaper chooser for Linux, featuring eleven layouts, favor
 | Glassmorphism | Translucent cards |
 | Parallax Gallery | Depth effect |
 | Radial Fan | Radial card arrangement |
-| Cylindrical Ring | 3D-style carousel |\n| Hero Gallery | Large focal image with a thumbnail rail |\n| Editorial Grid | Asymmetrical lead image with supporting tiles |\n| Cinematic Carousel | Layered depth carousel |
+| Cylindrical Ring | 3D-style carousel |
+| Hero Gallery | Large focal image with a thumbnail rail |
+| Editorial Grid | Asymmetrical lead image with supporting tiles |
+| Cinematic Carousel | Layered depth carousel |
 
 ## Features
 
