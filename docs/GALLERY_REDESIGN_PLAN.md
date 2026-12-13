@@ -2,7 +2,7 @@
 
 > Living project plan. Update this document as decisions change and check off work only after it is implemented and verified. This is the shared reference for the gallery redesign inspired by Skwd-wall and the follow-on wallpaper features discussed for Wallmat.
 
-**Status:** Planning / source audit started  
+**Status:** Implementation in progress / source audit and automated geometry hardening  
 **Primary tracking issue:** [#77 — Redesign gallery layouts with stronger visual composition](https://github.com/SakibShahariar/wallmat/issues/77)  
 **Reference project:** [liixini/skwd-wall](https://github.com/liixini/skwd-wall) — visual inspiration only; it is Quickshell/Qt-based and is not a GNOME implementation to copy.
 
@@ -38,7 +38,7 @@ Do not blur the full GTK window or run a full-resolution blur every frame. This 
 
 ## 2. Current layout inventory
 
-These are the eight layouts already present in Wallmat. The images below are existing repository screenshots, not newly generated mockups. They are useful for comparison, but they are not proof of current runtime correctness; see [Screenshot coverage](SCREENSHOTS.md).
+These are the eleven layouts currently registered in Wallmat. The images below are existing repository screenshots, not newly generated mockups. They are useful for comparison, but they are not proof of current runtime correctness; see [Screenshot coverage](SCREENSHOTS.md).
 
 ### Split-Screen Preview
 
@@ -88,6 +88,18 @@ Distinctive fan-shaped selector with bounded visible cards. The existing screens
 
 3D-style cylindrical carousel implemented with 2D projection and bounded visible drawing. Keep only if it remains legible, responsive and visually worthwhile relative to its complexity/performance cost.
 
+### Hero Gallery
+
+A large focal wallpaper with a supporting thumbnail rail. Fast, image-led browsing candidate; validate rail density and responsive height on narrow windows.
+
+### Editorial Grid
+
+An asymmetrical lead image with supporting tiles. Retain as the editorial/magazine-style option, but verify every tile remains inside the canvas at narrow and short sizes.
+
+### Cinematic Carousel
+
+A layered depth carousel with a dominant center card and receding neighbors. Retain only if the clipped side cards remain discoverable and keyboard focus stays obvious.
+
 ### Preliminary layout decisions
 
 | Layout | Direction | Reason / next check |
@@ -99,7 +111,7 @@ Distinctive fan-shaped selector with bounded visible cards. The existing screens
 | Parallax Gallery | **Evaluate / likely simplify** | Existing two-layer parallax may overlap with the new ambient surface. |
 | Glassmorphism | **Evaluate / possible consolidation** | Current implementation is translucent-card styling, not actual backdrop blur. |
 | Radial Fan | **Fix geometry before decision** | Screenshot indicates clipping/blank output; verify live before retaining. |
-| Cylindrical Ring | **Evaluate against cost** | Interesting but complex; confirm visual payoff, resize behavior and performance. |
+| Cylindrical Ring | **Evaluate against cost** | Interesting but complex; confirm visual payoff, resize behavior and performance. |\n| Hero Gallery | **Retain and refine** | Practical full-size focal image and thumbnail rail; verify responsive rail sizing. |\n| Editorial Grid | **Fix and refine** | Asymmetric composition; source audit found lower-row tiles were clipped by an incorrect height calculation. |\n| Cinematic Carousel | **Evaluate and refine** | Distinctive depth treatment; verify edge clipping, selection and focus behavior. |
 
 These are provisional decisions, not removals already approved. Do not delete a layout simply to reduce the count: compare the real running UI, interaction quality, accessibility and performance first.
 
@@ -111,7 +123,7 @@ The following is the combined roadmap discussed so far. Existing features are li
 
 ### Phase 0 — Establish the baseline
 
-- [ ] Inspect all eight layout implementations and their shared widgets.
+- [ ] Inspect all eleven layout implementations and their shared widgets.
 - [ ] Run the existing test suite and record the baseline.
 - [ ] Capture each layout from the real app on GNOME 51 Wayland at a normal and narrow window size.
 - [ ] Record clipping, empty states, card scaling, selection/focus, motion, contrast and performance.
@@ -146,8 +158,8 @@ Tracked by [issue #77](https://github.com/SakibShahariar/wallmat/issues/77).
 
 - [ ] Define shared visual tokens and behavior for cards, gaps, radii, selection, focus, hover and transitions.\n- [x] Add Hero Gallery, Editorial Grid and Cinematic Carousel as additional image-first compositions; keep the original eight layouts available.\n- [x] Reuse the bounded asynchronous thumbnail loader and preserve focus/selection separation in the new layouts.\n- [x] Register launch sizing and keyboard/assistive-technology descriptions for the new compositions.
 - [ ] Redesign the flagship layout with strong focal hierarchy, intentional negative space and robust image cropping.
-- [ ] Introduce the ambient wallpaper background described in section 1.
-- [ ] Make the ambient pipeline asynchronous, cached, bounded and safe against stale results.
+- [x] Introduce the ambient wallpaper background described in section 1.
+- [x] Make the ambient pipeline asynchronous, cached, bounded and safe against stale results.
 - [ ] Bring retained layouts into the same visual system without making them identical.
 - [ ] Make layouts responsive at narrow and wide sizes.
 - [x] Preserve keyboard, pointer and touchpad navigation; selection and keyboard focus remain distinct, and the ambient surface follows focus.
@@ -272,3 +284,12 @@ These open issues already cover adjacent work. Coordinate with them rather than 
 2. Check selection changes, narrow-window behavior, resize behavior, high contrast and reduced motion. Record any layout whose own surface still hides the ambient layer.
 3. Use those real captures to confirm the flagship choice. Split-Screen is the practical baseline; Stacked Deck is the showcase candidate.
 4. Only then proceed with the larger layout-specific visual redesign, so we tune the actual rendered result instead of guessing from source alone.
+
+
+## Source audit follow-up — 2026-12-13
+
+- Confirmed the registry contains eleven layouts: the original eight plus Hero Gallery, Editorial Grid and Cinematic Carousel. The earlier eight-layout wording in this document and issue #77 was stale.
+- Found and fixed a missing Gsk import in the shared modern-composition canvas; its snapshot method uses Gsk.RoundedRect.
+- Found and fixed Editorial Grid's lower-row height calculation. It had been derived from the smaller upper-right tile's vertical position even though the lower tiles start below the larger lead image, causing bottom clipping.
+- Extracted composition geometry into a dependency-light helper and added responsive bounds/non-overlap tests across narrow, standard and wide canvas sizes.
+- Automated verification is running on the pushed commits. Real GNOME 51 Wayland screenshot, resize, motion and visual-quality validation remains outstanding.
