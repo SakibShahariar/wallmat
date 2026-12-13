@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `9e18afe3cbfb9670ba41680d5209cbdfb6c42da1`
+- Checkpoint SHA: `d44152e2ef470bb9698ff559418846a77d2277c7`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..9e18afe3cbfb9670ba41680d5209cbdfb6c42da1` (30 commits): 19 green, 10 red, 1 unavailable. All failures were test-guard mismatches during UI refactors; fixes and final green runs are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..d44152e2ef470bb9698ff559418846a77d2277c7` (32 commits): 21 green, 10 red, 1 unavailable. All failures were test-guard mismatches during UI refactors; fixes and final green runs are recorded below.
 
 ## Initial baseline
 
@@ -559,3 +559,13 @@ The thumbnail fallback now only reuses a cache entry at least as large as the re
 - Filter popover commits `c595e0277ead94bd6694ff88827199d564495878`, `3646c8748f17cba662579a2f76f3284b784cca39`, `1514f326499d6eb9c499a5391b87777cbda5a12c`, and `cba4cc6d814b3c9eb8c4f2a1a9f90b63aaa32e6e`: runtime-wiring tests expected removed Adw preference rows, the old ComboRow color selector and a one-line favorite icon setup. Classification: stale assertions after the GTK filter refactor. Updated expectations landed in `392a9a9d22173214bfb1916528d0c417a8ffbb97`; run `48735262679` was green.
 
 The 2026-12-13 gallery commits `86d5986`, `d4da8db`, `9134cfb`, and `9e18afe` each have an observed completed green workflow. The new responsive geometry tests passed in run `49073578121`; the documentation update passed in `49073611113`.
+
+
+## Follow-up 2026-12-13: geometry test discovery and dependency guard
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `5901d348d278d80ad8b91b2cfae68860a8e41e40` | `test(gallery): guard snapshot dependencies and audit CI history` | green | 2026-12-13 | [49073820753](https://github.com/SakibShahariar/wallmat/actions/runs/49073820753) |
+| `d44152e2ef470bb9698ff559418846a77d2277c7` | `test(gallery): run composition checks under unittest` | green | 2026-12-13 | [49073868600](https://github.com/SakibShahariar/wallmat/actions/runs/49073868600) |
+
+The first run completed compile, unit tests and schema validation successfully with 202 tests, but review showed that the newly added standalone test functions were not discoverable by the repository's unittest runner. They were converted into `unittest.TestCase` methods. The subsequent run completed all steps successfully and executed 207 tests. The next follow-up adds explicit empty-input and focus-clamping cases; its commit remains outside this checkpoint for the next incremental review.

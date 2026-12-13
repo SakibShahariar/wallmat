@@ -96,6 +96,17 @@ class ModernCompositionTests(unittest.TestCase):
                 self.assertTrue(any(item[4] == focus for item in rects))
                 self.assertTrue(all(item[2] > 0 and item[3] > 0 for item in rects))
 
+
+    def test_geometry_handles_empty_collections_and_clamps_focus(self):
+        for mode in ("hero", "editorial", "cinematic"):
+            self.assertEqual(layout_rects(mode, 760, 520, 0, 0), [])
+            self.assertEqual(layout_rects(mode, 0, 520, 4, 0), [])
+            for focus in (-10, 100):
+                rects = layout_rects(mode, 760, 520, 4, focus)
+                self.assertTrue(rects)
+                expected = 0 if focus < 0 else 3
+                self.assertTrue(any(item[4] == expected for item in rects))
+
     def test_composition_snapshot_imports_gsk_dependency(self):
         source = (ROOT / "src" / "layouts" / "modern_compositions.py").read_text(
             encoding="utf-8"
