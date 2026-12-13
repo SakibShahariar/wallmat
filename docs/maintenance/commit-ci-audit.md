@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `40ba77d5d8d7c88115746457b4444e8f03ab1a17`
+- Checkpoint SHA: `a97a3ab7775a5be275b71b9a82f47d523d08de01`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (47 commits total across the two incremental reviews): 30 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (49 commits total across the two incremental reviews): 32 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -610,3 +610,9 @@ The Masonry keyboard-step helper passed compile, all 219 unit tests and GSetting
 | `40ba77d5d8d7c88115746457b4444e8f03ab1a17` | `fix(a11y): announce modern gallery selection state` | green | 2026-12-13 | [49076837836](https://github.com/SakibShahariar/wallmat/actions/runs/49076837836) |
 
 The modern composition accessibility update passed compile, all 219 unit tests and GSettings schema validation. The follow-up documentation/test-integrity commit is outside this checkpoint until its workflow result is observed.
+
+
+| `5f0416210d18ee6ee25cf64ad135777c748d8134` | `docs(a11y): align test guides with eleven layouts` | green | 2026-12-13 | [49076951890](https://github.com/SakibShahariar/wallmat/actions/runs/49076951890) |
+| `a97a3ab7775a5be275b71b9a82f47d523d08de01` | `docs: clarify gallery screenshot coverage` | green | 2026-12-13 | [49077083057](https://github.com/SakibShahariar/wallmat/actions/runs/49077083057) |
+
+The accessibility/keyboard guides and screenshot inventory passed compile, all 220 unit tests and GSettings schema validation. The screenshot guide explicitly distinguishes the original eight image assets from the three registered compositions that still need real captures. The next docs-integrity test change is outside this checkpoint until its workflow result is observed.

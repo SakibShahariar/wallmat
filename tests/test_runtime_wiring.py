@@ -59,6 +59,10 @@ class RuntimeWiringTests(unittest.TestCase):
                          / "docs" / "ACCESSIBILITY_TESTING.md").read_text(encoding="utf-8")
         screenshots = (Path(__file__).resolve().parents[1]
                        / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8")
+        features = (Path(__file__).resolve().parents[1]
+                    / "docs" / "FEATURES.md").read_text(encoding="utf-8")
+        readme = (Path(__file__).resolve().parents[1]
+                  / "README.md").read_text(encoding="utf-8")
         for layout_id in (
             "split_screen", "stacked_deck", "infinite_ribbon", "masonry_grid",
             "glassmorphism", "parallax_gallery", "radial_fan", "cylindrical_ring",
@@ -66,8 +70,17 @@ class RuntimeWiringTests(unittest.TestCase):
         ):
             self.assertIn(layout_id, keyboard)
         self.assertIn("eleven layouts", accessibility)
-        for name in ("Hero Gallery", "Editorial Grid", "Cinematic Carousel"):
+        for name in (
+            "Split-Screen Preview", "Stacked Deck", "Infinite Ribbon",
+            "Masonry Grid", "Glassmorphism", "Parallax Gallery", "Radial Fan",
+            "Cylindrical Ring", "Hero Gallery", "Editorial Grid",
+            "Cinematic Carousel",
+        ):
+            self.assertIn(name, features)
+            self.assertIn(name, readme)
             self.assertIn(name, screenshots)
+        self.assertIn("original eight", screenshots)
+        self.assertIn("no dedicated screenshot yet", screenshots)
 
     def test_modern_compositions_expose_focused_and_selected_accessibility_state(self):
         source = (SRC / "layouts" / "modern_compositions.py").read_text(encoding="utf-8")
