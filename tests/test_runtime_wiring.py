@@ -745,9 +745,10 @@ class RuntimeWiringTests(unittest.TestCase):
 
     def test_radial_fan_uses_a_bounded_window(self):
         source = (SRC / "layouts" / "radial_fan.py").read_text(encoding="utf-8")
-        self.assertIn("FAN_WINDOW =", source)
-        self.assertIn("def _fan_rels", source)
-        self.assertIn("self._rels = _fan_rels(len(paths))", source)
+        geometry = (SRC / "layouts" / "radial_fan_geometry.py").read_text(encoding="utf-8")
+        self.assertIn("FAN_WINDOW = 7", geometry)
+        self.assertIn("def fan_relative_offsets", geometry)
+        self.assertIn("fan_relative_offsets(len(paths))", source)
         self.assertIn("rels = self._rels", source)
         self.assertIn("MAX_TEXTURES =", source)
         self.assertNotIn("sorted(range(-(n // 2)", source)
