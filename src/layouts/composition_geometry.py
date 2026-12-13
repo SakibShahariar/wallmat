@@ -57,7 +57,7 @@ def layout_rects(mode, width, height, count, focus=0):
         # upper-right tile. Using top_h here made both lower tiles extend
         # 28% beyond the canvas and be clipped at the bottom.
         lower_y = lead_h + gap
-        lower_h = max(1.0, height - lower_y - gap)
+        lower_h = max(0.0, height - lower_y - gap)
         left_w = (width - 3 * gap) * 0.42
         if count > 2:
             rects.append((gap, lower_y, left_w, lower_h,
