@@ -1,6 +1,6 @@
 # Screenshot coverage and refresh guide
 
-The README currently includes a gallery for all eleven registered wallpaper layouts. The
+The README lists all eleven registered layouts, but its screenshot gallery currently has images for the original eight. The
 images are useful as a visual overview, but their presence alone does not prove
 that they still match the current UI.
 
