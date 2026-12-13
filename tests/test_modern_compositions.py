@@ -90,3 +90,11 @@ def test_cinematic_geometry_keeps_focus_card_and_bounds_visible_card_count():
             assert len(rects) <= 5
             assert any(item[4] == focus for item in rects)
             assert all(item[2] > 0 and item[3] > 0 for item in rects)
+
+
+def test_composition_snapshot_imports_gsk_dependency():
+    source = (ROOT / "src" / "layouts" / "modern_compositions.py").read_text(
+        encoding="utf-8"
+    )
+    assert "from gi.repository import Gtk, Gdk, Graphene, Gsk, GObject" in source
+    assert "composition_rects(" in source

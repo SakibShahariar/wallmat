@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `507b80d8d30483311bdf66eda54cbec9cb14760c`
+- Checkpoint SHA: `9e18afe3cbfb9670ba41680d5209cbdfb6c42da1`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-10; range `964721a5c29c03c238e8f0a9083f6d2c84f52bfa..9b1bc0983a3df11364d1d8a9626f2b1845bb7097` (9 commits). All 9 workflow runs were observed green. One unintended source rollback in an earlier documentation commit was caught by source review and corrected in subsequent commits; details below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..9e18afe3cbfb9670ba41680d5209cbdfb6c42da1` (30 commits): 19 green, 10 red, 1 unavailable. All failures were test-guard mismatches during UI refactors; fixes and final green runs are recorded below.
 
 ## Initial baseline
 
@@ -515,3 +515,47 @@ The wallpaper-focused signal is separate from wallpaper-selected; browsing does 
 | `507b80d8d30483311bdf66eda54cbec9cb14760c` | test(preview): update cached-thumbnail expectations | green | 2026-12-10 | 48531936555 |
 
 The thumbnail fallback now only reuses a cache entry at least as large as the requested size, selecting the smallest adequate cached size. Split-Screen Preview now paints a cached 480px WebP preview when available and then upgrades to the original image; the generation guard prevents a superseded selection from replacing the current one. The final source-validation run passed compile, unit tests, and GSettings schema validation. The two intermediate red runs are retained here rather than hidden; both were caused by a stale test assertion and are corrected in the final green commit.
+
+
+## Reviewed range 2026-12-13: `507b80d`..`9e18afe`
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `3faf24808f7f31e7d3acd861a03869cdc1ddc4dd` | `docs: audit ambient and thumbnail quality fixes` | green | 2026-12-10 | [48532037148](https://github.com/SakibShahariar/wallmat/actions/runs/48532037148) |
+| `6dfb83bdcbd4705714b41b96a4ab3c6dbdda5205` | `fix(gallery): extend ambient backdrop across the window` | red | 2026-12-10 | [48532571537](https://github.com/SakibShahariar/wallmat/actions/runs/48532571537) |
+| `990ad1ad9595ed5b28a8e9646a8073ac8057a042` | `test(gallery): cover window-wide ambient backdrop layering` | red | 2026-12-10 | [48532593278](https://github.com/SakibShahariar/wallmat/actions/runs/48532593278) |
+| `c6bee610a55509ac40cefae7fd32f0c9211a7e7` | `test(gallery): assert window-level backdrop container` | unavailable | 2026-12-10 | unavailable |
+| `7e1d2f842bdeafef9348b295c960397d8edb1ace` | `feat(settings): add a toggle for gallery help text` | green | 2026-12-10 | [48535207082](https://github.com/SakibShahariar/wallmat/actions/runs/48535207082) |
+| `1056677a9dd2514559d6a4eb3235929b398d03f9` | `feat(settings): expose gallery help text preference` | green | 2026-12-10 | [48535217440](https://github.com/SakibShahariar/wallmat/actions/runs/48535217440) |
+| `a9bceca0f2fbc6d543ff535f0afb11ca3a5df64f` | `feat(settings): persist gallery help text visibility` | green | 2026-12-10 | [48535226313](https://github.com/SakibShahariar/wallmat/actions/runs/48535226313) |
+| `eefbb0bc07579658349d19f8de6721f7a405fe28` | `test(settings): cover gallery help text preference wiring` | green | 2026-12-10 | [48535234916](https://github.com/SakibShahariar/wallmat/actions/runs/48535234916) |
+| `aba899d33f1f4e03e7c8b3e74fd741fac933d947` | `feat(gallery): add image-first composition layouts` | green | 2026-12-10 | [48539142579](https://github.com/SakibShahariar/wallmat/actions/runs/48539142579) |
+| `7a89a10ed3423e761b35271ae853af96a6ba71b4` | `fix(gallery): declare composition selection signals` | green | 2026-12-10 | [48539218896](https://github.com/SakibShahariar/wallmat/actions/runs/48539218896) |
+| `224e491d14d9aa31eb9c01635070d98211386550` | `feat(gallery): register modern composition layouts` | green | 2026-12-10 | [48539240959](https://github.com/SakibShahariar/wallmat/actions/runs/48539240959) |
+| `ec1af9ed96a7b82f087fd19b21164637eeaf8a81` | `feat(gallery): expose composition focus to assistive technology` | green | 2026-12-10 | [48539286990](https://github.com/SakibShahariar/wallmat/actions/runs/48539286990) |
+| `a9bc885eb4c616272a1c4caf92644f28949f4254` | `test(gallery): cover modern composition registration` | green | 2026-12-10 | [48539313848](https://github.com/SakibShahariar/wallmat/actions/runs/48539313848) |
+| `d3adfa5eb39b2dab71c3409909cb535dbe4a08fd` | `docs(gallery): record new composition layout implementation` | green | 2026-12-10 | [48539324357](https://github.com/SakibShahariar/wallmat/actions/runs/48539324357) |
+| `f4d77d7622715b834aafa4721ab5f70fe608552b` | `feat(gallery): add layout switcher to application menu` | red | 2026-12-10 | [48539383587](https://github.com/SakibShahariar/wallmat/actions/runs/48539383587) |
+| `da7a86728b1af026eed6ba5d01e60111fb0236e2` | `test(gallery): verify transparent image-first composition` | red | 2026-12-10 | [48539403671](https://github.com/SakibShahariar/wallmat/actions/runs/48539403671) |
+| `9910d189ecec06d2317675e847eeafaa03ce7774` | `refine(gallery): keep hero focus out of thumbnail rail` | red | 2026-12-10 | [48539434795](https://github.com/SakibShahariar/wallmat/actions/runs/48539434795) |
+| `a81115ee44349549958dd61eab2eced5547ee96a` | `fix(gallery): preserve menu wiring test boundaries` | red | 2026-12-10 | [48539501941](https://github.com/SakibShahariar/wallmat/actions/runs/48539501941) |
+| `937b87fe9eb7528f94c218f8b925cf152a9ad07f` | `fix(gallery): keep submenu variable distinct from main menu` | green | 2026-12-10 | [48539584259](https://github.com/SakibShahariar/wallmat/actions/runs/48539584259) |
+| `c0f2f71c53dd710d4ee818bbd6b66ae5748bbc69` | `fix(gallery): use gallery_section for layout submenu items` | green | 2026-12-10 | [48541054456](https://github.com/SakibShahariar/wallmat/actions/runs/48541054456) |
+| `66dc7075c2d8390fcf3ef2cb4fd4ebe22b189658` | `fix(gallery): register the three modern layouts` | green | 2026-12-10 | [48542940238](https://github.com/SakibShahariar/wallmat/actions/runs/48542940238) |
+| `c595e0277ead94bd6694ff88827199d564495878` | `refactor(filters): modernize the filter popover with GTK controls` | red | 2026-12-11 | [48735121951](https://github.com/SakibShahariar/wallmat/actions/runs/48735121951) |
+| `3646c8748f17cba662579a2f76f3284b784cca39` | `test(filters): cover modern GTK filter popover` | red | 2026-12-11 | [48735126744](https://github.com/SakibShahariar/wallmat/actions/runs/48735126744) |
+| `1514f326499d6eb9c499a5391b87777cbda5a12c` | `fix(filters): remove the obsolete recent selector row` | red | 2026-12-11 | [48735160654](https://github.com/SakibShahariar/wallmat/actions/runs/48735160654) |
+| `cba4cc6d814b3c9eb8c4f2a1a9f90b63aaa32e6e` | `test(filters): align color filter coverage with GTK dropdown` | red | 2026-12-11 | [48735168345](https://github.com/SakibShahariar/wallmat/actions/runs/48735168345) |
+| `392a9a9d22173214bfb1916528d0c417a8ffbb97` | `test(filters): match multiline favorites icon setup` | green | 2026-12-11 | [48735262679](https://github.com/SakibShahariar/wallmat/actions/runs/48735262679) |
+| `86d5986f8f145aa8227e714691e1119ab2caec3d` | `fix(gallery): repair composition rendering and geometry` | green | 2026-12-13 | [49073555888](https://github.com/SakibShahariar/wallmat/actions/runs/49073555888) |
+| `d4da8db02270f8738b3f0285f5a4feb2d8c99915` | `test(gallery): isolate responsive composition geometry` | green | 2026-12-13 | [49073566445](https://github.com/SakibShahariar/wallmat/actions/runs/49073566445) |
+| `9134cfba503f77f9044cf5cbb966fe0ed19f39ef` | `test(gallery): cover responsive composition geometry` | green | 2026-12-13 | [49073578121](https://github.com/SakibShahariar/wallmat/actions/runs/49073578121) |
+| `9e18afe3cbfb9670ba41680d5209cbdfb6c42da1` | `docs(gallery): update layout audit and verified fixes` | green | 2026-12-13 | [49073611113](https://github.com/SakibShahariar/wallmat/actions/runs/49073611113) |
+
+### Red-cross investigations — 2026-12-13
+
+- Ambient backdrop commits `6dfb83bdcbd4705714b41b96a4ab3c6dbdda5205` and `990ad1ad9595ed5b28a8e9646a8073ac8057a042`: `test_adwaita_chrome_with_transparent_backdrop` still asserted the former `self.set_content(self._toolbar_view)` root even after the window was restructured around a toolbar view. Classification: stale source-wiring test, not a production regression. The assertion was updated in `c6bee610a55509ac40cefae7fd32f0c9211a7e7`; subsequent source-validation run `48535207082` on `7e1d2f842bdeafef9348b295c960397d8edb1ace` was green. The intermediate `c6bee` commit had no observed workflow run and is recorded unavailable.
+- Gallery menu commits `f4d77d7622715b834aafa4721ab5f70fe608552b`, `da7a86728b1af026eed6ba5d01e60111fb0236e2`, `9910d189ecec06d2317675e847eeafaa03ce7774`, and `a81115ee44349549958dd61eab2eced5547ee96a`: `test_menu_has_no_split_button_duplicates` expected `Settings…` in the main menu after the layout submenu was introduced. Classification: stale menu-boundary test. The submenu variable and menu-section wiring were corrected in `937b87fe9eb7528f94c218f8b925cf152a9ad07f` and `c0f2f71c53dd710d4ee818bbd6b66ae5748bbc69`; run `48539584259` and `48541054456` were green.
+- Filter popover commits `c595e0277ead94bd6694ff88827199d564495878`, `3646c8748f17cba662579a2f76f3284b784cca39`, `1514f326499d6eb9c499a5391b87777cbda5a12c`, and `cba4cc6d814b3c9eb8c4f2a1a9f90b63aaa32e6e`: runtime-wiring tests expected removed Adw preference rows, the old ComboRow color selector and a one-line favorite icon setup. Classification: stale assertions after the GTK filter refactor. Updated expectations landed in `392a9a9d22173214bfb1916528d0c417a8ffbb97`; run `48735262679` was green.
+
+The 2026-12-13 gallery commits `86d5986`, `d4da8db`, `9134cfb`, and `9e18afe` each have an observed completed green workflow. The new responsive geometry tests passed in run `49073578121`; the documentation update passed in `49073611113`.
