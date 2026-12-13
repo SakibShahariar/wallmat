@@ -14,7 +14,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GObject, Gdk
 
 from .base import WallLayout
-from .masonry_geometry import column_count_for_width
+from .masonry_geometry import column_count_for_width, next_focus_index
 from widgets.skewed_card import SkewedCard, natural_width
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.gsk_utils import hide_scrollbars, register_css_once
@@ -268,17 +268,15 @@ class MasonryGridLayout(WallLayout):
         count = self.store.get_n_items()
         if keyval in (Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_Up, Gdk.KEY_Down):
             if count:
-                if self._focus is None:
-                    self._set_focus(0)
-                    return True
-                columns = self._column_count()
-                delta = {
-                    Gdk.KEY_Left: -1,
-                    Gdk.KEY_Right: 1,
-                    Gdk.KEY_Up: -columns,
-                    Gdk.KEY_Down: columns,
+                direction = {
+                    Gdk.KEY_Left: "left",
+                    Gdk.KEY_Right: "right",
+                    Gdk.KEY_Up: "up",
+                    Gdk.KEY_Down: "down",
                 }[keyval]
-                self._set_focus(self._focus + delta)
+                self._set_focus(next_focus_index(
+                    self._focus, count, direction, self._column_count()
+                ))
             return True
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
             self._commit_focus()

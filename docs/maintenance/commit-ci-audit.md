@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `8a35aba9180a708d6eb9bbfc43c1f23ae4d8a566`
+- Checkpoint SHA: `f8640c25ed38cc980d549d6c09064a71e4dde6ed`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..8a35aba9180a708d6eb9bbfc43c1f23ae4d8a566` (44 commits total across the two incremental reviews): 30 green, 13 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (45 commits total across the two incremental reviews): 28 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -595,3 +595,8 @@ The first run completed compile, unit tests and schema validation successfully w
 - The empty-deck follow-up `8a35aba` passed compile, all 214 unit tests and GSettings schema validation in run `49076345391`.
 
 The current review range is closed through `8a35aba`. The next commit is intentionally outside this checkpoint until its own workflow result is observed.
+
+
+| `f8640c25ed38cc980d549d6c09064a71e4dde6ed` | `test(gallery): verify masonry responsive navigation geometry` | green | 2026-12-13 | [49076563931](https://github.com/SakibShahariar/wallmat/actions/runs/49076563931) |
+
+The responsive masonry column-count extraction passed compile, all 217 unit tests and GSettings schema validation. The next keyboard-step helper change is outside this checkpoint until its workflow result is observed.

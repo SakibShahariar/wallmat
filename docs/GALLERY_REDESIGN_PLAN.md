@@ -307,3 +307,6 @@ These open issues already cover adjacent work. Coordinate with them rather than 
 - Stacked Deck clears old textures and cancels pending requests when its collection becomes empty; animation generations prevent an old deal timer from mutating a replacement collection.
 - Masonry Grid now uses a non-selecting model and an independent focus index. Arrow navigation moves focus through the grid; Enter or click commits selection. Column-count math is isolated and covered by pure tests.
 - The latest completed source-validation run before this update passed 214 tests. Live GNOME 51 Wayland visual, resize, motion, accessibility and performance validation remains outstanding.
+
+
+- Masonry Grid's responsive column count and row/column arrow-step calculations are now isolated from GTK and covered by pure tests, including empty models and edge clamping.

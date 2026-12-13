@@ -1,7 +1,7 @@
 """Responsive column-count tests for Masonry Grid keyboard navigation."""
 import unittest
 
-from layouts.masonry_geometry import column_count_for_width
+from layouts.masonry_geometry import column_count_for_width, next_focus_index
 
 
 class MasonryGeometryTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class MasonryGeometryTests(unittest.TestCase):
         self.assertEqual(column_count_for_width(800, 0), 1)
         self.assertEqual(column_count_for_width(800, 170, 0), 1)
         self.assertEqual(column_count_for_width(-1, 170), 1)
+
+    def test_keyboard_navigation_moves_by_rows_and_clamps_at_edges(self):
+        self.assertEqual(next_focus_index(None, 10, "right", 4), 0)
+        self.assertEqual(next_focus_index(4, 10, "left", 4), 3)
+        self.assertEqual(next_focus_index(4, 10, "right", 4), 5)
+        self.assertEqual(next_focus_index(4, 10, "up", 4), 0)
+        self.assertEqual(next_focus_index(4, 10, "down", 4), 8)
+        self.assertEqual(next_focus_index(9, 10, "down", 4), 9)
+        self.assertEqual(next_focus_index(0, 10, "left", 4), 0)
+        self.assertIsNone(next_focus_index(None, 0, "left", 4))
 
 
 if __name__ == "__main__":
