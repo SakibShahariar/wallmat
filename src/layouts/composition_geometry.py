@@ -16,7 +16,11 @@ def layout_rects(mode, width, height, count, focus=0):
         return []
 
     focus = max(0, min(count - 1, focus))
-    gap = max(8, min(16, width * 0.012))
+    # Keep gutters proportional on compact allocations. A fixed 8px minimum
+    # made the cards start outside very narrow canvases and could leave the
+    # Hero thumbnail rail taller than the entire remaining viewport.
+    gap = min(16.0, width / 16.0, height / 16.0,
+              max(0.5, min(width, height) * 0.012))
     rects = []
 
     if mode == "hero":
@@ -34,7 +38,7 @@ def layout_rects(mode, width, height, count, focus=0):
                 gap + slot * (thumb_w + gap),
                 strip_y,
                 thumb_w,
-                max(90, height - strip_y - gap),
+                max(0.0, height - strip_y - gap),
                 index,
             ))
     elif mode == "editorial":
@@ -65,10 +69,10 @@ def layout_rects(mode, width, height, count, focus=0):
         if count > 4:
             # A fifth image is a compact accent tile in the right column.
             accent_y = top_h + gap * 2
-            accent_h = min(lower_h * 0.36,
-                           max(1.0, lower_y - accent_y - gap))
-            rects.append((right_x, accent_y, right_w * 0.48, accent_h,
-                          (focus + 4) % count))
+            accent_h = min(lower_h * 0.36, lower_y - accent_y - gap)
+            if accent_h > 0:
+                rects.append((right_x, accent_y, right_w * 0.48, accent_h,
+                              (focus + 4) % count))
     elif mode == "cinematic":
         card_w = min(width * 0.54, height * 1.05)
         card_h = min(height * 0.78, card_w * 0.68)

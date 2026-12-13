@@ -107,6 +107,34 @@ class ModernCompositionTests(unittest.TestCase):
                 expected = 0 if focus < 0 else 3
                 self.assertTrue(any(item[4] == expected for item in rects))
 
+
+    def test_geometry_stays_inside_compact_and_degenerate_allocations(self):
+        # Include allocations far below normal GTK minimum sizes: a layout
+        # may temporarily receive these while its window is being resized.
+        for width in range(1, 401, 7):
+            for height in range(1, 241, 7):
+                for count in range(1, 9):
+                    for mode in ("hero", "editorial"):
+                        rects = layout_rects(mode, width, height, count, count // 2)
+                        for x, y, rect_width, rect_height, index in rects:
+                            self.assertGreaterEqual(x, 0, (mode, width, height, rects))
+                            self.assertGreaterEqual(y, 0, (mode, width, height, rects))
+                            self.assertGreater(rect_width, 0, (mode, width, height, rects))
+                            self.assertGreater(rect_height, 0, (mode, width, height, rects))
+                            self.assertLessEqual(x + rect_width, width + 1e-6,
+                                                 (mode, width, height, rects))
+                            self.assertLessEqual(y + rect_height, height + 1e-6,
+                                                 (mode, width, height, rects))
+                            self.assertGreaterEqual(index, 0)
+                            self.assertLess(index, count)
+                        if mode == "editorial":
+                            for first in range(len(rects)):
+                                for second in range(first + 1, len(rects)):
+                                    self.assertFalse(
+                                        _overlap(rects[first], rects[second]),
+                                        (width, height, rects[first], rects[second]),
+                                    )
+
     def test_composition_snapshot_imports_gsk_dependency(self):
         source = (ROOT / "src" / "layouts" / "modern_compositions.py").read_text(
             encoding="utf-8"

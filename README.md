@@ -1,6 +1,6 @@
 # Wallmat
 
-A GTK4 / libadwaita wallpaper chooser for Linux, featuring eight layouts, favorites, collections, full-screen previews, and optional [Matugen](https://github.com/InioX/matugen) theming.
+A GTK4 / libadwaita wallpaper chooser for Linux, featuring eleven layouts, favorites, collections, full-screen previews, and optional [Matugen](https://github.com/InioX/matugen) theming.
 
 <p align="center">
   <img src="screenshots/split_screen.png" alt="Wallmat split-screen preview" width="720">
@@ -36,7 +36,7 @@ A GTK4 / libadwaita wallpaper chooser for Linux, featuring eight layouts, favori
 | Glassmorphism | Translucent cards |
 | Parallax Gallery | Depth effect |
 | Radial Fan | Radial card arrangement |
-| Cylindrical Ring | 3D-style carousel |
+| Cylindrical Ring | 3D-style carousel |\n| Hero Gallery | Large focal image with a thumbnail rail |\n| Editorial Grid | Asymmetrical lead image with supporting tiles |\n| Cinematic Carousel | Layered depth carousel |
 
 ## Features
 
