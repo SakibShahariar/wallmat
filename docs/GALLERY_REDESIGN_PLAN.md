@@ -314,3 +314,6 @@ These open issues already cover adjacent work. Coordinate with them rather than 
 
 - The accessibility and keyboard test procedures now cover all eleven registered layouts. Masonry's new 2D keyboard navigation is documented; the three image-first compositions are explicitly listed for Orca and keyboard checks.
 - Modern composition accessibility descriptions now announce both the focused wallpaper and the committed selection, including after Enter and restored-path selection.
+
+
+- Radial Fan's visible offsets and card geometry are now pure-tested. Even-sized collections use a symmetric visible window around the focused card, and the front card remains inside the minimum widget allocation. Its old screenshot still requires a fresh real GTK capture.

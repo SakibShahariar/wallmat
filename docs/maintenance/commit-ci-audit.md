@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `a97a3ab7775a5be275b71b9a82f47d523d08de01`
+- Checkpoint SHA: `da85a71b67d60e8d541d5fbf30a3ef8288694add`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (49 commits total across the two incremental reviews): 32 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (50 commits total across the two incremental reviews): 33 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -616,3 +616,8 @@ The modern composition accessibility update passed compile, all 219 unit tests a
 | `a97a3ab7775a5be275b71b9a82f47d523d08de01` | `docs: clarify gallery screenshot coverage` | green | 2026-12-13 | [49077083057](https://github.com/SakibShahariar/wallmat/actions/runs/49077083057) |
 
 The accessibility/keyboard guides and screenshot inventory passed compile, all 220 unit tests and GSettings schema validation. The screenshot guide explicitly distinguishes the original eight image assets from the three registered compositions that still need real captures. The next docs-integrity test change is outside this checkpoint until its workflow result is observed.
+
+
+| `da85a71b67d60e8d541d5fbf30a3ef8288694add` | `test(docs): guard eleven-layout documentation coverage` | green | 2026-12-13 | [49077164972](https://github.com/SakibShahariar/wallmat/actions/runs/49077164972) |
+
+The documentation integrity checks passed compile, all 220 unit tests and GSettings schema validation. The next Radial Fan geometry refactor is outside this checkpoint until its workflow result is observed.

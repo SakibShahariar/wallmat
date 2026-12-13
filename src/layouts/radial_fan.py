@@ -35,6 +35,10 @@ gi.require_version("Gsk", "4.0")
 from gi.repository import Gtk, Gdk, Graphene, Gsk
 
 from .base import WallLayout
+from .radial_fan_geometry import (
+    FAN_WINDOW, fan_relative_offsets, fan_radius, fan_card_size,
+    fan_geometry, fan_card_rect,
+)
 from announce import say
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.accessibility import wallpaper_accessible_name
@@ -42,32 +46,13 @@ from widgets.gsk_utils import draw_card, widget_has_keyboard_focus
 
 CARD_WIDTH = 120
 CARD_HEIGHT = 160
-MAX_FAN_ANGLE_DEG = 60  # total arc span across the visible fan
 PIVOT_BOTTOM_MARGIN = 44
 # Only this many cards are ever drawn at once. Dividing the arc by the
 # whole library made cards overlap into a single stack on large folders;
 # a fixed window keeps them readable and makes per-frame work O(1).
-FAN_WINDOW = 7
 # Keep only a small LRU of decoded textures. Scrolling through a 10,000
 # image library must not accumulate 10,000 textures in memory.
 MAX_TEXTURES = 64
-
-
-def _fan_rels(n: int) -> list[int]:
-    """Paint offsets for a library of n cards, outermost first.
-
-    For small libraries every card fits in the fan. Beyond FAN_WINDOW we
-    draw only a fixed window around the front card; scrolling still wraps
-    through the whole library via modulo indexing.
-    """
-    if n <= 0:
-        return []
-    if n <= FAN_WINDOW:
-        rels = list(range(-(n // 2), n - (n // 2)))
-    else:
-        half = FAN_WINDOW // 2
-        rels = list(range(-half, half + 1))
-    return sorted(rels, key=lambda r: -abs(r))
 
 
 class _FanWidget(Gtk.Widget):
@@ -147,7 +132,7 @@ class _FanWidget(Gtk.Widget):
 
     def set_paths(self, paths: list[str]):
         self._paths = list(paths)
-        self._rels = _fan_rels(len(paths))
+        self._rels = fan_relative_offsets(len(paths))
         self._textures.clear()
         for path in self._requested:
             self._loader.cancel(path)
@@ -202,62 +187,19 @@ class _FanWidget(Gtk.Widget):
 
     @staticmethod
     def _card_size_for_radius(radius: float):
-        # Card size is decoupled from the (large) arc radius: the pivot now
-        # sits below the widget, so the radius can be big enough to separate
-        # cards without inflating them.
-        card_w = max(130.0, min(160.0, radius * 0.25))
-        return card_w, card_w * 1.34
+        return fan_card_size(radius)
 
     def _radius(self) -> float:
-        """Arc radius chosen for card separation, not available height."""
-        width = max(1, self.get_width())
-        return max(360.0, min(700.0, width * 0.7))
+        return fan_radius(self.get_width())
 
     def _card_size(self):
-        """Size cards relative to the fan radius, not the whole widget."""
-        return self._card_size_for_radius(self._radius())
+        return fan_card_size(self._radius())
 
     def _geometry(self):
-        """Returns (pivot_x, pivot_y, radius, angle_step, start_angle)."""
-        width = self.get_width()
-        height = self.get_height()
-        pivot_x = width / 2.0
-        radius = self._radius()
-        # Put the arc centre below the widget so a large radius (good card
-        # separation) can coexist with a vertically centred fan. Only the
-        # card positions are visible; the pivot itself is not drawn.
-        half_arc = math.radians(MAX_FAN_ANGLE_DEG / 2.0)
-        card_h = self._card_size()[1]
-        pivot_y = height / 2.0 + radius * (1.0 + math.cos(half_arc)) / 2.0 + card_h / 2.0
-        # Spread the visible window across the arc. With a huge library
-        # the old 60/(n-1) step collapsed every card onto the same spot.
-        span_cards = min(len(self._paths), FAN_WINDOW)
-        step = (math.radians(MAX_FAN_ANGLE_DEG / max(1, span_cards - 1))
-                if span_cards > 1 else 0.0)
-
-        # start_angle=0, NOT -MAX_FAN_ANGLE_DEG/2: `rel` (used everywhere
-        # this return value feeds into) is a SIGNED offset from the front
-        # card, already centered at 0 by construction (see the `rels`
-        # computation in do_snapshot/_on_click). A -30 deg start_angle
-        # here was left over from treating rel as an unsigned 0..n-1
-        # index — with the signed convention actually in use, it instead
-        # shifted the ENTIRE fan 30 deg off-center for every n, so the
-        # front card (rel=0) rendered at angle=-30 deg rather than the
-        # angle=0 "top, dead center" position this file's own docstring
-        # describes and that Enter/click logic assumes. For n=2 it was
-        # worse: both cards crammed into -90..-30 deg, nothing to the
-        # right of center at all. start_angle=0 makes rel=0 -> angle=0
-        # directly, and the fan is symmetric around the front card.
-        start_angle = 0.0
-        return pivot_x, pivot_y, radius, step, start_angle
+        return fan_geometry(self.get_width(), self.get_height(), len(self._rels))
 
     def _card_rect(self, pivot_x, pivot_y, radius, start_angle, step, rel: int):
-        """Bottom-center of the card sits on the arc; card rotated about
-        that point. Returns (bottom_x, bottom_y, angle_rad)."""
-        angle = start_angle + rel * step
-        bx = pivot_x + radius * math.sin(angle)
-        by = pivot_y - radius * math.cos(angle)
-        return bx, by, angle
+        return fan_card_rect(pivot_x, pivot_y, radius, start_angle, step, rel)
 
     def _on_scroll(self, controller, dx, dy):
         delta = dy if dy != 0 else dx
