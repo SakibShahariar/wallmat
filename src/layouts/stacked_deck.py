@@ -398,6 +398,7 @@ class StackedDeckLayout(WallLayout):
         GLib.timeout_add(16, step_out)
 
     def _finish_deal_next(self, front: _DeckSlot):
+        """Recycle the departing front card, unless its collection vanished."""
         if not self._paths:
             for slot in self.deck.slots:
                 slot.pending_path = None
@@ -405,9 +406,6 @@ class StackedDeckLayout(WallLayout):
             self._animating = False
             self.deck.queue_draw()
             return
-        """Recycle: front becomes the new back, keeping its own rotation
-        exactly as it was — never reassigned. Shared by the animated and
-        reduced-motion (instant) paths."""
         n = len(self._paths)
         self._deck_index = (self._deck_index + 1) % n
         front.texture = None

@@ -80,6 +80,10 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("slot.texture = None", load)
         self.assertIn("self._animation_generation += 1", load)
         self.assertIn("generation != self._animation_generation", source)
+        finish = source.split("def _finish_deal_next", 1)[1].split(
+            "def _deal_previous", 1
+        )[0]
+        self.assertLess(finish.index("if not self._paths"), finish.index("% n"))
 
     def test_stacked_deck_binds_accessible_name_helper(self):
         names = module_level_names(SRC / "layouts" / "stacked_deck.py")
