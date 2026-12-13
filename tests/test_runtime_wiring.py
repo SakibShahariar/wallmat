@@ -51,6 +51,24 @@ class RuntimeWiringTests(unittest.TestCase):
 
 
 
+
+    def test_layout_documentation_covers_all_eleven_registered_layouts(self):
+        keyboard = (Path(__file__).resolve().parents[1]
+                    / "docs" / "KEYBOARD_TESTING.md").read_text(encoding="utf-8")
+        accessibility = (Path(__file__).resolve().parents[1]
+                         / "docs" / "ACCESSIBILITY_TESTING.md").read_text(encoding="utf-8")
+        screenshots = (Path(__file__).resolve().parents[1]
+                       / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8")
+        for layout_id in (
+            "split_screen", "stacked_deck", "infinite_ribbon", "masonry_grid",
+            "glassmorphism", "parallax_gallery", "radial_fan", "cylindrical_ring",
+            "hero_gallery", "editorial_grid", "cinematic_carousel",
+        ):
+            self.assertIn(layout_id, keyboard)
+        self.assertIn("eleven layouts", accessibility)
+        for name in ("Hero Gallery", "Editorial Grid", "Cinematic Carousel"):
+            self.assertIn(name, screenshots)
+
     def test_modern_compositions_expose_focused_and_selected_accessibility_state(self):
         source = (SRC / "layouts" / "modern_compositions.py").read_text(encoding="utf-8")
         self.assertIn("Selected wallpaper:", source)

@@ -42,6 +42,7 @@ focused wallpaper. Their navigation patterns differ:
 | Split-Screen Preview | Moves focus through the carousel and stops at either end |
 | Stacked Deck | Deals the previous/next card; the deck cycles through the collection |
 | Infinite Ribbon | Moves through the repeated ribbon without a visible end |
+| Masonry Grid | Left/Right and Up/Down move the independent focus index through the responsive grid |
 | Glassmorphism | Moves focus through the cards and stops at either end |
 | Parallax Gallery | Moves focus through the cards and stops at either end |
 | Radial Fan | Rotates the front card through the collection |
@@ -49,11 +50,6 @@ focused wallpaper. Their navigation patterns differ:
 | Hero Gallery | Moves the large focal image through the collection |
 | Editorial Grid | Moves the lead tile through the collection |
 | Cinematic Carousel | Moves the center card through the collection |
-
-Masonry Grid retains GTK's virtualized `Gtk.GridView`, but uses a capture-phase
-keyboard controller and a non-selecting model so focus can move independently
-of committed selection. Up/Down uses the responsive column count; live GTK
-validation is still required.
 
 The shortcuts below are global window actions. The layout-specific arrow and
 Enter behavior applies when the corresponding wallpaper view has keyboard
