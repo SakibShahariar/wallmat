@@ -56,6 +56,19 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("self._load_all_cards()", restore)
         self.assertIn("self._print_focus()", restore)
 
+
+    def test_stacked_deck_clears_stale_cards_and_invalidates_old_deals(self):
+        source = (SRC / "layouts" / "stacked_deck.py").read_text(encoding="utf-8")
+        load = source.split("def _load_all_cards", 1)[1].split(
+            "def _request_texture", 1
+        )[0]
+        self.assertIn("if not self._paths", load)
+        self.assertIn("self._loader.cancel(id(slot))", load)
+        self.assertIn("slot.pending_path = None", load)
+        self.assertIn("slot.texture = None", load)
+        self.assertIn("self._animation_generation += 1", load)
+        self.assertIn("generation != self._animation_generation", source)
+
     def test_stacked_deck_binds_accessible_name_helper(self):
         names = module_level_names(SRC / "layouts" / "stacked_deck.py")
         self.assertIn("wallpaper_accessible_name", names)

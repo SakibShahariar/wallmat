@@ -194,6 +194,7 @@ class StackedDeckLayout(WallLayout):
         super().__init__()
         self._deck_index = 0
         self._animating = False
+        self._animation_generation = 0
         self._loader = ThumbnailLoader(thumb_size=640)  # card renders at 560x340
         # One-shot read of the reduced-motion preference — deal/rise
         # animations are skipped (jump straight to the end state) when the
@@ -296,7 +297,18 @@ class StackedDeckLayout(WallLayout):
         self._loader.request(id(slot), path, on_ready)
 
     def _load_all_cards(self):
+        # A collection refresh invalidates any in-flight deal animation.
+        # Otherwise its timeout could finish against a different/empty set.
+        self._animation_generation += 1
+        self._animating = False
         if not self._paths:
+            for slot in self.deck.slots:
+                self._loader.cancel(id(slot))
+                slot.pending_path = None
+                slot.texture = None
+                slot.offset_x = slot.offset_y = 0.0
+                slot.scale = slot.opacity = 1.0
+            self.deck.queue_draw()
             return
         n = len(self._paths)
         # paint_order[-1] is front (deck_index+0), [-2] mid (+1), [0] back (+2).
@@ -357,6 +369,7 @@ class StackedDeckLayout(WallLayout):
     def _deal_next(self):
         deck = self.deck
         front = deck.paint_order[-1]
+        generation = self._animation_generation
 
         if not self._animations_enabled:
             self._finish_deal_next(front)
@@ -367,6 +380,8 @@ class StackedDeckLayout(WallLayout):
         target_offset = -DEAL_SLIDE_DISTANCE
 
         def step_out(_=None):
+            if generation != self._animation_generation:
+                return GLib.SOURCE_REMOVE
             elapsed = GLib.get_monotonic_time() - start_time
             t = min(1.0, elapsed / duration_us)
             eased = _ease_out_cubic(t)
@@ -383,6 +398,13 @@ class StackedDeckLayout(WallLayout):
         GLib.timeout_add(16, step_out)
 
     def _finish_deal_next(self, front: _DeckSlot):
+        if not self._paths:
+            for slot in self.deck.slots:
+                slot.pending_path = None
+                slot.texture = None
+            self._animating = False
+            self.deck.queue_draw()
+            return
         """Recycle: front becomes the new back, keeping its own rotation
         exactly as it was — never reassigned. Shared by the animated and
         reduced-motion (instant) paths."""
@@ -442,8 +464,11 @@ class StackedDeckLayout(WallLayout):
         slot.opacity = 0.0
 
         start_time = GLib.get_monotonic_time()
+        generation = self._animation_generation
 
         def step_in(_=None):
+            if generation != self._animation_generation:
+                return GLib.SOURCE_REMOVE
             elapsed = GLib.get_monotonic_time() - start_time
             t = min(1.0, elapsed / duration_us)
             eased = _ease_out_cubic(t)
