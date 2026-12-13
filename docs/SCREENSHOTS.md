@@ -14,7 +14,7 @@ that they still match the current UI.
 | Masonry Grid | `screenshots/masonry_grid.png` | Present; not revalidated in a live GTK session |
 | Glassmorphism | `screenshots/glassmorphism.png` | Present; image inspected, shows the horizontal card row |
 | Parallax Gallery | `screenshots/parallax_gallery.png` | Present; not revalidated in a live GTK session |
-| Radial Fan | `screenshots/radial_fan.png` | Present, but the available image appears mostly blank with cards clipped at the top; recapture after checking the layout |
+| Radial Fan | `screenshots/radial_fan.png` | Existing image still appears mostly blank/clipped. Source geometry now has symmetry and front-card-bound tests; recapture from a live GTK session before treating it as fixed. |
 | Cylindrical Ring | `screenshots/cylindrical_ring.png` | Present; image inspected, shows the centered card and adjacent cards |
 | Hero Gallery | — | Registered layout; no dedicated screenshot yet |
 | Editorial Grid | — | Registered layout; no dedicated screenshot yet |

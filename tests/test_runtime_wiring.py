@@ -84,6 +84,14 @@ class RuntimeWiringTests(unittest.TestCase):
 
 
 
+
+    def test_radial_fan_screenshot_is_not_mistaken_for_verified(self):
+        screenshots = (Path(__file__).resolve().parents[1]
+                       / "docs" / "SCREENSHOTS.md").read_text(encoding="utf-8")
+        row = next(line for line in screenshots.splitlines() if "| Radial Fan |" in line)
+        self.assertIn("still appears mostly blank/clipped", row)
+        self.assertIn("live GTK session", row)
+
     def test_accessibility_plan_checks_uncommitted_focus_in_custom_carousels(self):
         plan = (Path(__file__).resolve().parents[1]
                 / "docs" / "ACCESSIBILITY_TESTING.md").read_text(encoding="utf-8")

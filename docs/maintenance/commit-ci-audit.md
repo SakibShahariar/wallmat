@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `85be54487b40b5004e0f334dd199140330f1f259`
+- Checkpoint SHA: `04a1b466d367ae9a29de910106cec3567c0c35f2`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (53 commits total across the two incremental reviews): 34 green, 18 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (54 commits total across the two incremental reviews): 35 green, 18 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -630,3 +630,8 @@ The documentation integrity checks passed compile, all 220 unit tests and GSetti
 ### Radial Fan extraction follow-up
 
 The geometry extraction moved `FAN_WINDOW` and the relative-offset function into `radial_fan_geometry.py`. The existing runtime-wiring test still expected those definitions in `radial_fan.py`, so runs `49077495578` and `49077571567` failed on that stale source-location assertion. The test now follows the extracted pure module; run `49077620933` passed all 224 tests, compilation and GSettings schema validation.
+
+
+| `04a1b466d367ae9a29de910106cec3567c0c35f2` | `docs(a11y): clarify carousel focus before selection` | green | 2026-12-13 | [49077708741](https://github.com/SakibShahariar/wallmat/actions/runs/49077708741) |
+
+The accessibility procedure now explicitly checks that carousel focus does not imply committed selection. The run passed compile, all 225 unit tests and GSettings schema validation. The next screenshot-inventory verification is outside this checkpoint until its workflow result is observed.

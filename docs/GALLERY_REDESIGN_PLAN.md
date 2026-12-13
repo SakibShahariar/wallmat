@@ -110,7 +110,7 @@ A layered depth carousel with a dominant center card and receding neighbors. Ret
 | Infinite Ribbon | **Evaluate, then refine or consolidate** | Ensure it adds a genuinely useful browsing mode beyond the ordinary carousel. |
 | Parallax Gallery | **Evaluate / likely simplify** | Existing two-layer parallax may overlap with the new ambient surface. |
 | Glassmorphism | **Evaluate / possible consolidation** | Current implementation is translucent-card styling, not actual backdrop blur. |
-| Radial Fan | **Fix geometry before decision** | Screenshot indicates clipping/blank output; verify live before retaining. |
+| Radial Fan | **Geometry hardened; visual decision pending** | Pure tests cover symmetric even-sized windows and front-card bounds; compare a fresh live capture before retaining. |
 | Cylindrical Ring | **Evaluate against cost** | Keep side cards visible at compact widths; verify visual payoff, resize behavior and performance. |
 | Hero Gallery | **Retain and refine** | Practical full-size focal image and thumbnail rail; verify responsive rail sizing. |
 | Editorial Grid | **Fix and refine** | Asymmetric composition; source audit found lower-row tiles were clipped by an incorrect height calculation. |
