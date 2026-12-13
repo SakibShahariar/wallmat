@@ -17,7 +17,7 @@ works in a running desktop.
 
 ## Per-layout checks
 
-Run the following for all eight layout IDs:
+Run the following for all eleven layout IDs:
 
 - [ ] `split_screen` — Left/Right moves the carousel focus; focus stops at
   either end; Enter selects the focused wallpaper.
@@ -25,9 +25,9 @@ Run the following for all eight layout IDs:
   the front card. Check that keys pressed during the deal do not lose focus.
 - [ ] `infinite_ribbon` — Left/Right continues through the ribbon; Enter
   selects the focused card. Check navigation across the repeated-copy seam.
-- [ ] `masonry_grid` — GTK GridView receives keyboard focus; arrow navigation
-  moves through the grid; Enter activation selects the intended item. Check
-  both row and column transitions.
+- [ ] `masonry_grid` — the custom focus index moves independently of committed
+  selection; Left/Right moves within the row, Up/Down moves by the responsive
+  column count, and Enter or click commits the focused item.
 - [ ] `glassmorphism` — Left/Right moves focus without selecting; Enter
   commits the focused card.
 - [ ] `parallax_gallery` — Left/Right moves the foreground focus without
@@ -35,6 +35,9 @@ Run the following for all eight layout IDs:
 - [ ] `radial_fan` — Left/Right rotates the front card; Enter selects it.
 - [ ] `cylindrical_ring` — Left/Right centers the previous/next card; Enter
   selects the centered card.
+- [ ] `hero_gallery` — Left/Right moves the focal wallpaper; Enter selects it.
+- [ ] `editorial_grid` — Left/Right moves the focal tile; Enter selects it.
+- [ ] `cinematic_carousel` — Left/Right moves the center card; Enter selects it.
 
 For every layout, also check:
 

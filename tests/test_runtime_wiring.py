@@ -50,6 +50,17 @@ class RuntimeWiringTests(unittest.TestCase):
 
 
 
+
+    def test_modern_compositions_expose_focused_and_selected_accessibility_state(self):
+        source = (SRC / "layouts" / "modern_compositions.py").read_text(encoding="utf-8")
+        self.assertIn("Selected wallpaper:", source)
+        self.assertIn("No wallpaper selected.", source)
+        self.assertIn("def set_selected(self, index)", source)
+        enter = source.split("if keyval in (Gdk.KEY_Return", 1)[1].split("return False", 1)[0]
+        self.assertIn("self.set_selected(self.focus)", enter)
+        select_path = source.split("def select_path", 1)[1].split("def on_activate", 1)[0]
+        self.assertIn("self.canvas.set_selected(index)", select_path)
+
     def test_masonry_grid_uses_responsive_column_count_for_vertical_navigation(self):
         source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
         self.assertIn("from .masonry_geometry import column_count_for_width", source)

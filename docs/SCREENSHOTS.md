@@ -1,6 +1,6 @@
 # Screenshot coverage and refresh guide
 
-The README currently includes a gallery for all eight wallpaper layouts. The
+The README currently includes a gallery for all eleven registered wallpaper layouts. The
 images are useful as a visual overview, but their presence alone does not prove
 that they still match the current UI.
 
@@ -16,6 +16,9 @@ that they still match the current UI.
 | Parallax Gallery | `screenshots/parallax_gallery.png` | Present; not revalidated in a live GTK session |
 | Radial Fan | `screenshots/radial_fan.png` | Present, but the available image appears mostly blank with cards clipped at the top; recapture after checking the layout |
 | Cylindrical Ring | `screenshots/cylindrical_ring.png` | Present; image inspected, shows the centered card and adjacent cards |
+| Hero Gallery | — | Registered layout; no dedicated screenshot yet |
+| Editorial Grid | — | Registered layout; no dedicated screenshot yet |
+| Cinematic Carousel | — | Registered layout; no dedicated screenshot yet |
 
 The following workflow surfaces do not yet have dedicated README screenshots:
 
@@ -25,7 +28,7 @@ The following workflow surfaces do not yet have dedicated README screenshots:
 - Plain-mode terminal output (include only if a terminal example helps explain
   the command-line contract).
 
-This inventory is a repository-asset audit, not a claim that the screenshots
+This inventory covers all eleven registered layouts. The original eight have repository assets; the three image-first compositions still need real captures. This is a repository-asset audit, not a claim that the screenshots
 have been verified against a current running build. The screenshots that could
 not be inspected during this audit remain explicitly unverified.
 

@@ -69,9 +69,16 @@ class _CompositionCanvas(Gtk.Widget):
             description = "No wallpapers available."
         else:
             focused = os.path.basename(self.paths[self.focus])
+            selected = (
+                os.path.basename(self.paths[self.selected])
+                if 0 <= self.selected < len(self.paths) else None
+            )
             label = f"{self.mode.title()} gallery: {focused}"
-            description = (f"Focused wallpaper {self.focus + 1} of {len(self.paths)}: "
-                           f"{focused}. Use Left and Right to browse; Enter to select.")
+            selection = f"Selected wallpaper: {selected}." if selected else "No wallpaper selected."
+            description = (
+                f"Keyboard focus: {focused} ({self.focus + 1} of {len(self.paths)}). "
+                f"{selection} Use Left and Right to browse; Enter to select."
+            )
         self.update_property(
             [Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.DESCRIPTION],
             [label, description],
@@ -81,6 +88,13 @@ class _CompositionCanvas(Gtk.Widget):
         if not self.paths:
             return
         self.focus = max(0, min(len(self.paths) - 1, index))
+        self._update_accessibility()
+        self.queue_draw()
+
+    def set_selected(self, index):
+        if not self.paths:
+            return
+        self.selected = max(0, min(len(self.paths) - 1, index))
         self._update_accessibility()
         self.queue_draw()
 
@@ -167,8 +181,7 @@ class _CompositionCanvas(Gtk.Widget):
             return True
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
             if self.paths:
-                self.selected = self.focus
-                self.queue_draw()
+                self.set_selected(self.focus)
                 self.emit("wallpaper-selected", self.paths[self.focus])
             return True
         return False
@@ -215,8 +228,7 @@ class _CompositionLayout(WallLayout):
         except ValueError:
             return False
         self.canvas.set_focus(index)
-        self.canvas.selected = index
-        self.canvas.queue_draw()
+        self.canvas.set_selected(index)
         self.emit_focused_path(path)
         return True
 

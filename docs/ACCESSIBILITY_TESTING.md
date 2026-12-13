@@ -11,7 +11,7 @@ the issue complete.
    files with the same basename in different subfolders if possible.
 2. Start Orca and launch Wallmat in a normal desktop session.
 3. Record the GTK version, desktop/session, Orca version, and Wallmat commit.
-4. Repeat the checks in each of the eight layouts.
+4. Repeat the checks in each of the eleven layouts.
 
 ## Per-layout checks
 
@@ -21,7 +21,7 @@ the issue complete.
   current keyboard-focus filename and browse/select instructions are exposed.
 - [ ] Infinite Ribbon — each visible card is announced by its wallpaper
   filename; focus and selection are distinguishable.
-- [ ] Masonry Grid — each image card has a filename label and selected state.
+- [ ] Masonry Grid — each image card has a filename label; keyboard focus and committed selection are distinct accessible states.
 - [ ] Glassmorphism — each picture has a filename label and selected state.
 - [ ] Parallax Gallery — foreground pictures have filename labels; keyboard
   focus and committed selection are distinguishable.
@@ -29,6 +29,12 @@ the issue complete.
   plus Left/Right and Enter instructions.
 - [ ] Cylindrical Ring — the group exposes the focused and selected wallpaper
   names plus Left/Right and Enter instructions.
+- [ ] Hero Gallery — the group exposes the focused wallpaper and committed
+  selection separately; Left/Right browses and Enter selects.
+- [ ] Editorial Grid — the group exposes the focused wallpaper and committed
+  selection separately; Left/Right browses and Enter selects.
+- [ ] Cinematic Carousel — the group exposes the focused wallpaper and
+  committed selection separately; Left/Right browses and Enter selects.
 
 ## Favorite and core workflow checks
 

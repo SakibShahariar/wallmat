@@ -7,7 +7,7 @@
 - **Click** — select a wallpaper. Stacked Deck and some interactive layouts have different selection behavior.
 - **Ctrl + F** — filter by filename, folder path, or tag name.
 
-For batch selection checks, see the [batch actions test plan](BATCH_ACTIONS_TESTING.md). For Orca and screen-reader checks across the eight layouts, see the [accessibility test plan](ACCESSIBILITY_TESTING.md). For Wayland portal behavior, see the [portal test plan](WAYLAND_PORTAL_TESTING.md).
+For batch selection checks, see the [batch actions test plan](BATCH_ACTIONS_TESTING.md). For Orca and screen-reader checks across all eleven layouts, see the [accessibility test plan](ACCESSIBILITY_TESTING.md). For Wayland portal behavior, see the [portal test plan](WAYLAND_PORTAL_TESTING.md).
 - **Favorites only** — combine the favorites filter with text search and tag filtering (normal UI mode).
 - **Wallpaper tags** — assign multiple comma-separated tags to the selected wallpaper from **More → Wallpaper tags → Manage tags**. Use the Tag dropdown to filter every layout; filename search also matches tag names.
 - **Collections** — save named lists of wallpapers, switch between them with the Collection dropdown, add the selected wallpaper or snapshot all wallpapers from the current folder, remove individual wallpapers, or delete a collection without deleting image files. Collections work with search, favorites, tags, and all layouts.
@@ -33,9 +33,9 @@ For batch selection checks, see the [batch actions test plan](BATCH_ACTIONS_TEST
 
 ## Keyboard navigation by layout
 
-The seven custom-navigation layouts intercept Left/Right and Enter themselves.
+All eleven layouts keep keyboard focus separate from committed wallpaper selection.
 Arrow keys move the layout's visual focus; Enter or keypad Enter commits the
-focused wallpaper. Their edge behavior differs:
+focused wallpaper. Their navigation patterns differ:
 
 | Layout | Left/Right behavior |
 |---|---|
@@ -46,11 +46,14 @@ focused wallpaper. Their edge behavior differs:
 | Parallax Gallery | Moves focus through the cards and stops at either end |
 | Radial Fan | Rotates the front card through the collection |
 | Cylindrical Ring | Rotates the ring to center the previous/next card |
+| Hero Gallery | Moves the large focal image through the collection |
+| Editorial Grid | Moves the lead tile through the collection |
+| Cinematic Carousel | Moves the center card through the collection |
 
-Masonry Grid uses GTK's native `Gtk.GridView` keyboard handling rather than a
-custom Left/Right handler. Its focus movement and activation behavior therefore
-need to be checked in a running GTK session; do not assume it behaves exactly
-like the seven custom layouts.
+Masonry Grid retains GTK's virtualized `Gtk.GridView`, but uses a capture-phase
+keyboard controller and a non-selecting model so focus can move independently
+of committed selection. Up/Down uses the responsive column count; live GTK
+validation is still required.
 
 The shortcuts below are global window actions. The layout-specific arrow and
 Enter behavior applies when the corresponding wallpaper view has keyboard
@@ -62,7 +65,7 @@ focus.
 - **Drag and drop** — drop a local folder onto the window and confirm before replacing the collection. Invalid drops leave the current folder unchanged.
 - **Escape** — clear the filter, or close the window when the filter is hidden.
 - **?** — open the keyboard shortcut cheatsheet.
-- **Ctrl + 1…8** — switch layouts without restarting (in the registry order shown by `--help`/settings). The startup layout can also be chosen in Wallmat Settings.
+- **Ctrl + 1…8** — switch the first eight layouts without restarting. The three image-first compositions (Hero Gallery, Editorial Grid, Cinematic Carousel) are available from the Gallery layout menu or the startup-layout setting.
 - **Image placement** — Wallmat Settings → Image placement lets you choose Fill/crop, Fit, Center, or Stretch. The mode is applied through the desktop's supported setting (e.g. GNOME `picture-options`); unsupported modes are listed as such and never silently misapplied. Fit/Center use an explicit background color for unused space. The source image is never modified.
 - **Backdrop** — the app window never uses a solid background: the area around layouts is transparent or blurred, chosen in Wallmat Settings.
 - **Ctrl + Shift + S** — toggle Seamless mode, which additionally hides every control so only the wallpaper view remains. Press it again or Escape to return to the normal view.
