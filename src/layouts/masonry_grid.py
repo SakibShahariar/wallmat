@@ -14,6 +14,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GObject, Gdk
 
 from .base import WallLayout
+from .masonry_geometry import column_count_for_width
 from widgets.skewed_card import SkewedCard, natural_width
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.gsk_utils import hide_scrollbars, register_css_once
@@ -224,7 +225,7 @@ class MasonryGridLayout(WallLayout):
         width = self.grid_view.get_width()
         if width <= 0:
             return 1
-        return max(1, min(6, width // CELL_STRIDE))
+        return column_count_for_width(width, CELL_STRIDE)
 
     def _apply_live_state(self):
         count = self.store.get_n_items()

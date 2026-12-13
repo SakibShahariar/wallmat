@@ -106,7 +106,7 @@ A layered depth carousel with a dominant center card and receding neighbors. Ret
 |---|---|---|
 | Split-Screen | **Redesign / baseline** | Strong practical hierarchy; make the preview and strip feel like one image-led surface. |
 | Stacked Deck | **Redesign / showcase candidate** | Clear focal point and simple composition; polish depth, crop and transition. |
-| Masonry Grid | **Retain and refine** | Useful high-density mode; preserve virtualization and fast browsing. |
+| Masonry Grid | **Retain and refine** | Preserve virtualization; focus and committed selection are now separate, with responsive 2D keyboard navigation. |
 | Infinite Ribbon | **Evaluate, then refine or consolidate** | Ensure it adds a genuinely useful browsing mode beyond the ordinary carousel. |
 | Parallax Gallery | **Evaluate / likely simplify** | Existing two-layer parallax may overlap with the new ambient surface. |
 | Glassmorphism | **Evaluate / possible consolidation** | Current implementation is translucent-card styling, not actual backdrop blur. |
@@ -300,3 +300,10 @@ These open issues already cover adjacent work. Coordinate with them rather than 
 
 - Expanded Hero Gallery and Editorial Grid geometry tests to cover compact allocations down to 1×1; CI exposed and verified the removal of a lower-tile minimum that exceeded short canvases.
 - The Cylindrical Ring radius is being adjusted so its side cards remain visible at the layout's minimum width rather than collapsing to a single center card.
+
+
+- Compact Hero Gallery and Editorial Grid regression coverage now exercises allocations down to 1×1 logical pixels; CI caught and verified the removal of the artificial lower-tile height floor.
+- Cylindrical Ring now enforces a minimum radius that keeps adjacent cards within its visible arc at narrow widths, with pure geometry tests.
+- Stacked Deck clears old textures and cancels pending requests when its collection becomes empty; animation generations prevent an old deal timer from mutating a replacement collection.
+- Masonry Grid now uses a non-selecting model and an independent focus index. Arrow navigation moves focus through the grid; Enter or click commits selection. Column-count math is isolated and covered by pure tests.
+- The latest completed source-validation run before this update passed 214 tests. Live GNOME 51 Wayland visual, resize, motion, accessibility and performance validation remains outstanding.

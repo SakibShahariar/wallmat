@@ -49,6 +49,12 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("os", names)
 
 
+
+    def test_masonry_grid_uses_responsive_column_count_for_vertical_navigation(self):
+        source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
+        self.assertIn("from .masonry_geometry import column_count_for_width", source)
+        self.assertIn("return column_count_for_width(width, CELL_STRIDE)", source)
+
     def test_masonry_grid_separates_keyboard_focus_from_committed_selection(self):
         source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
         self.assertIn("Gtk.NoSelection(model=self.store)", source)

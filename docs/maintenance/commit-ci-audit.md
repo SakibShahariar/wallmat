@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `d44152e2ef470bb9698ff559418846a77d2277c7`
+- Checkpoint SHA: `8a35aba9180a708d6eb9bbfc43c1f23ae4d8a566`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..d44152e2ef470bb9698ff559418846a77d2277c7` (32 commits): 21 green, 10 red, 1 unavailable. All failures were test-guard mismatches during UI refactors; fixes and final green runs are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..8a35aba9180a708d6eb9bbfc43c1f23ae4d8a566` (44 commits total across the two incremental reviews): 30 green, 13 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -569,3 +569,29 @@ The 2026-12-13 gallery commits `86d5986`, `d4da8db`, `9134cfb`, and `9e18afe` ea
 | `d44152e2ef470bb9698ff559418846a77d2277c7` | `test(gallery): run composition checks under unittest` | green | 2026-12-13 | [49073868600](https://github.com/SakibShahariar/wallmat/actions/runs/49073868600) |
 
 The first run completed compile, unit tests and schema validation successfully with 202 tests, but review showed that the newly added standalone test functions were not discoverable by the repository's unittest runner. They were converted into `unittest.TestCase` methods. The subsequent run completed all steps successfully and executed 207 tests. The next follow-up adds explicit empty-input and focus-clamping cases; its commit remains outside this checkpoint for the next incremental review.
+
+
+## Incremental review — 2026-12-13 (after d44152e)
+
+| Commit SHA | Subject | CI result | Checked | Workflow run |
+|---|---|---|---|---|
+| `a3c531b09553f56e55a99519b25a1c2135f4e08f` | `test(gallery): cover empty and clamped composition geometry` | green | 2026-12-13 | [49073935403](https://github.com/SakibShahariar/wallmat/actions/runs/49073935403) |
+| `4f5bdf5502c16109257eae7974e61b9059b929c8` | `fix(gallery): keep compositions inside compact viewports` | red | 2026-12-13 | [49075566710](https://github.com/SakibShahariar/wallmat/actions/runs/49075566710) |
+| `36eb5b5952c68e2f642c965c5b9c75171fd2f058` | `docs: fix gallery layout table formatting` | red | 2026-12-13 | [49075611352](https://github.com/SakibShahariar/wallmat/actions/runs/49075611352) |
+| `fcf680a81a686e759e31023c0f89fce34600f8c3` | `docs: render all gallery layouts as separate rows` | red | 2026-12-13 | [49075627937](https://github.com/SakibShahariar/wallmat/actions/runs/49075627937) |
+| `2b2d92cdeac2f7ea6bea89df34b70ac751e3d9cc` | `fix(gallery): clamp editorial tiles to compact height` | green | 2026-12-13 | [49075657907](https://github.com/SakibShahariar/wallmat/actions/runs/49075657907) |
+| `4654527033670bf53a96e8cc1eb5b9667f6672c1` | `fix(gallery): preserve ring cards at narrow widths` | green | 2026-12-13 | [49075817705](https://github.com/SakibShahariar/wallmat/actions/runs/49075817705) |
+| `0bc68b0629e11e12e42110bb553dfabeb2761a25` | `fix(gallery): clear stale deck cards on collection changes` | green | 2026-12-13 | [49075913223](https://github.com/SakibShahariar/wallmat/actions/runs/49075913223) |
+| `ba08054445cf525aca7e3f94f32d038ae1b7b216` | `fix(gallery): separate masonry focus from selection` | red | 2026-12-13 | [49076109414](https://github.com/SakibShahariar/wallmat/actions/runs/49076109414) |
+| `2cbc8b6b74fd4b2bd60de149efb2315ba763e019` | `fix(gallery): import keyboard key constants for grid navigation` | red | 2026-12-13 | [49076137625](https://github.com/SakibShahariar/wallmat/actions/runs/49076137625) |
+| `a4ebad7958266e0dedaf2a7a66ac77efa0e94976` | `fix(gallery): keep masonry backdrop idle until focused` | red | 2026-12-13 | [49076198418](https://github.com/SakibShahariar/wallmat/actions/runs/49076198418) |
+| `5958950b768eea5196413b94185f143c247c3c35` | `test(gallery): align masonry focus state expectations` | green | 2026-12-13 | [49076275961](https://github.com/SakibShahariar/wallmat/actions/runs/49076275961) |
+| `8a35aba9180a708d6eb9bbfc43c1f23ae4d8a566` | `test(gallery): guard empty deck animation completion` | green | 2026-12-13 | [49076345391](https://github.com/SakibShahariar/wallmat/actions/runs/49076345391) |
+
+### Failure investigations
+
+- Compact viewport sequence (`4f5bdf5`, `36eb5b5`, `fcf680a`): the new 1×1-to-400×240 geometry sweep exposed Editorial Grid's artificial 1px lower-row minimum, which could extend a tile beyond the canvas. The README table's first formatting correction also retained literal `\\n` separators; the subsequent `fcf680a` commit fixed the table formatting. The geometry defect was fixed by `2b2d92c`; run `49075657907` passed.
+- Masonry focus sequence (`ba08054`, `2cbc8b6`, `a4ebad7`): tests still asserted the old SingleSelection-based source wiring and the old position expression after Masonry moved to a NoSelection model with an independent focus index. One newly added assertion also expected focus to start at item zero, conflicting with the existing behavior that the ambient background stays idle until the user focuses a card. These were test expectation mismatches, not runtime failures. Expectations were aligned in `5958950`; run `49076275961` passed.
+- The empty-deck follow-up `8a35aba` passed compile, all 214 unit tests and GSettings schema validation in run `49076345391`.
+
+The current review range is closed through `8a35aba`. The next commit is intentionally outside this checkpoint until its own workflow result is observed.
