@@ -101,7 +101,7 @@ class MasonryGridLayout(WallLayout):
         # NoSelection and keep focus/committed selection as separate indices,
         # so browsing the grid never changes the wallpaper selected for use.
         self.selection = Gtk.NoSelection(model=self.store)
-        self._focus = 0
+        self._focus = None
         self._selected = -1
 
         self.grid_view = Gtk.GridView(model=self.selection, factory=factory)
@@ -146,7 +146,8 @@ class MasonryGridLayout(WallLayout):
             )
 
     def get_position(self):
-        return self._focus if self.store.get_n_items() else None
+        position = self._focus
+        return position if position is not None and position < self.store.get_n_items() else None
 
     def restore_position(self, index):
         self._set_focus(index)
@@ -157,7 +158,7 @@ class MasonryGridLayout(WallLayout):
     def _apply_wallpapers(self, paths: list[str]):
         # A single model splice avoids rebuilding a widget for every path.
         items = [MasonryItem(path) for path in paths]
-        self._focus = 0
+        self._focus = None
         self._selected = -1
         self.store.splice(0, self.store.get_n_items(), items)
         self._apply_live_state()
@@ -194,7 +195,7 @@ class MasonryGridLayout(WallLayout):
         card.set_accessible_name(item.path)
         card.set_selected(self._selected >= 0 and
                           self.store.get_item(self._selected) is item)
-        card.set_focused(self.store.get_item(self._focus) is item)
+        card.set_focused(self._focus is not None and self.store.get_item(self._focus) is item)
 
         if item.texture is None:
             def on_ready(item_id, texture, item=item, card=card):
@@ -226,7 +227,8 @@ class MasonryGridLayout(WallLayout):
 
     def _apply_live_state(self):
         count = self.store.get_n_items()
-        focus_item = self.store.get_item(self._focus) if count else None
+        focus_item = (self.store.get_item(self._focus)
+                      if count and self._focus is not None else None)
         selected_item = (
             self.store.get_item(self._selected)
             if 0 <= self._selected < count else None
@@ -238,7 +240,7 @@ class MasonryGridLayout(WallLayout):
     def _set_focus(self, position):
         count = self.store.get_n_items()
         if not count:
-            self._focus = 0
+            self._focus = None
             return
         self._focus = max(0, min(count - 1, position))
         self._apply_live_state()
@@ -250,7 +252,9 @@ class MasonryGridLayout(WallLayout):
             pass
 
     def _commit_focus(self):
-        item = self.store.get_item(self._focus) if self.store.get_n_items() else None
+        if self._focus is None and self.store.get_n_items():
+            self._set_focus(0)
+        item = self.store.get_item(self._focus) if self._focus is not None else None
         if item is None:
             return
         self._selected = self._focus
@@ -262,6 +266,9 @@ class MasonryGridLayout(WallLayout):
         count = self.store.get_n_items()
         if keyval in (Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_Up, Gdk.KEY_Down):
             if count:
+                if self._focus is None:
+                    self._set_focus(0)
+                    return True
                 columns = self._column_count()
                 delta = {
                     Gdk.KEY_Left: -1,

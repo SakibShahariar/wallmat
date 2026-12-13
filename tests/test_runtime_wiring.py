@@ -794,7 +794,7 @@ class RuntimeWiringTests(unittest.TestCase):
             "stacked_deck.py": "self.emit_focused_path(path)",
             "radial_fan.py": "self.fan.on_focus = self.emit_focused_path",
             "cylindrical_ring.py": "self.ring.on_focus = self.emit_focused_path",
-            "masonry_grid.py": "self.emit_focused_path(selected_item.path)",
+            "masonry_grid.py": "self.emit_focused_path(item.path)",
         }
         for filename, expected in focus_sources.items():
             source = (SRC / "layouts" / filename).read_text(encoding="utf-8")
@@ -802,8 +802,9 @@ class RuntimeWiringTests(unittest.TestCase):
 
     def test_masonry_has_no_ambient_focus_before_a_card_is_selected(self):
         source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
+        self.assertIn("self._focus = None", source)
         self.assertIn(
-            "return position if position < self.store.get_n_items() else None",
+            "return position if position is not None and position < self.store.get_n_items() else None",
             source,
         )
 
