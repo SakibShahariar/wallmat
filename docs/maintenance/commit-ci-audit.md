@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `04a1b466d367ae9a29de910106cec3567c0c35f2`
+- Checkpoint SHA: `1872276cc03ef4657a7d004e2369bb9c0cb22d99`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (54 commits total across the two incremental reviews): 35 green, 18 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (55 commits total across the two incremental reviews): 36 green, 18 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -635,3 +635,8 @@ The geometry extraction moved `FAN_WINDOW` and the relative-offset function into
 | `04a1b466d367ae9a29de910106cec3567c0c35f2` | `docs(a11y): clarify carousel focus before selection` | green | 2026-12-13 | [49077708741](https://github.com/SakibShahariar/wallmat/actions/runs/49077708741) |
 
 The accessibility procedure now explicitly checks that carousel focus does not imply committed selection. The run passed compile, all 225 unit tests and GSettings schema validation. The next screenshot-inventory verification is outside this checkpoint until its workflow result is observed.
+
+
+| `1872276cc03ef4657a7d004e2369bb9c0cb22d99` | `docs(gallery): record radial geometry and screenshot status` | green | 2026-12-13 | [49077825121](https://github.com/SakibShahariar/wallmat/actions/runs/49077825121) |
+
+The screenshot inventory now explicitly records the Radial Fan geometry test result without claiming its stale image is fixed. Run 49077825121 passed compile, all 226 unit tests and GSettings schema validation. The next commit is outside this checkpoint until its workflow result is observed.
