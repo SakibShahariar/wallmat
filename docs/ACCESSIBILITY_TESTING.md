@@ -25,16 +25,19 @@ the issue complete.
 - [ ] Glassmorphism — each picture has a filename label and selected state.
 - [ ] Parallax Gallery — foreground pictures have filename labels; keyboard
   focus and committed selection are distinguishable.
-- [ ] Radial Fan — the group exposes the focused and selected wallpaper names
-  plus Left/Right and Enter instructions.
-- [ ] Cylindrical Ring — the group exposes the focused and selected wallpaper
-  names plus Left/Right and Enter instructions.
+- [ ] Radial Fan — before committing, the group announces no selected wallpaper;
+  Left/Right changes focus only, and Enter/click commits the focused card.
+- [ ] Cylindrical Ring — before committing, the group announces no selected
+  wallpaper; Left/Right changes focus only, and Enter/click commits the centered card.
 - [ ] Hero Gallery — the group exposes the focused wallpaper and committed
-  selection separately; Left/Right browses and Enter selects.
+  selection separately; it reports no selection initially, Left/Right browses,
+  and Enter/click selects.
 - [ ] Editorial Grid — the group exposes the focused wallpaper and committed
-  selection separately; Left/Right browses and Enter selects.
+  selection separately; it reports no selection initially, Left/Right browses,
+  and Enter/click selects.
 - [ ] Cinematic Carousel — the group exposes the focused wallpaper and
-  committed selection separately; Left/Right browses and Enter selects.
+  committed selection separately; it reports no selection initially,
+  Left/Right browses, and Enter/click selects.
 
 ## Favorite and core workflow checks
 

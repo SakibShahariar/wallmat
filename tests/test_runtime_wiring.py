@@ -83,6 +83,14 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("no dedicated screenshot yet", screenshots)
 
 
+
+    def test_accessibility_plan_checks_uncommitted_focus_in_custom_carousels(self):
+        plan = (Path(__file__).resolve().parents[1]
+                / "docs" / "ACCESSIBILITY_TESTING.md").read_text(encoding="utf-8")
+        self.assertIn("no selected wallpaper", plan.lower())
+        self.assertIn("Left/Right changes focus only", plan)
+        self.assertIn("Enter/click commits", plan)
+
     def test_radial_and_cylindrical_start_without_committed_selection(self):
         for name in ("radial_fan", "cylindrical_ring"):
             source = (SRC / "layouts" / f"{name}.py").read_text(encoding="utf-8")

@@ -24,10 +24,10 @@ Persistent repository-specific record of commit-level CI checks and red-cross in
 
 - Repository: `SakibShahariar/wallmat`
 - Default branch: `main`
-- Checkpoint SHA: `da85a71b67d60e8d541d5fbf30a3ef8288694add`
+- Checkpoint SHA: `85be54487b40b5004e0f334dd199140330f1f259`
 - Initialized: 2026-11-02
 - Baseline: latest branch tip queried through combined commit-status endpoint; empty status list recorded as **unavailable**, not green/red. Older history was not retroactively audited during setup.
-- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (50 commits total across the two incremental reviews): 33 green, 16 red, 1 unavailable. The new failures and their fixes are recorded below.
+- Last reviewed: 2026-12-13; range `507b80d8d30483311bdf66eda54cbec9cb14760c..f8640c25ed38cc980d549d6c09064a71e4dde6ed` (53 commits total across the two incremental reviews): 34 green, 18 red, 1 unavailable. The new failures and their fixes are recorded below.
 
 ## Initial baseline
 
@@ -621,3 +621,12 @@ The accessibility/keyboard guides and screenshot inventory passed compile, all 2
 | `da85a71b67d60e8d541d5fbf30a3ef8288694add` | `test(docs): guard eleven-layout documentation coverage` | green | 2026-12-13 | [49077164972](https://github.com/SakibShahariar/wallmat/actions/runs/49077164972) |
 
 The documentation integrity checks passed compile, all 220 unit tests and GSettings schema validation. The next Radial Fan geometry refactor is outside this checkpoint until its workflow result is observed.
+
+
+| `028b69aa7e7dc3dc41817e0930255b687ed73e07` | `fix(gallery): center radial fan for even collections` | red | 2026-12-13 | [49077495578](https://github.com/SakibShahariar/wallmat/actions/runs/49077495578) |
+| `f29c856a89c3b6170f38ae43d6b59b93f1f3dbc8` | `fix(a11y): keep carousel selection empty until committed` | red | 2026-12-13 | [49077571567](https://github.com/SakibShahariar/wallmat/actions/runs/49077571567) |
+| `85be54487b40b5004e0f334dd199140330f1f259` | `test(gallery): follow extracted radial fan geometry` | green | 2026-12-13 | [49077620933](https://github.com/SakibShahariar/wallmat/actions/runs/49077620933) |
+
+### Radial Fan extraction follow-up
+
+The geometry extraction moved `FAN_WINDOW` and the relative-offset function into `radial_fan_geometry.py`. The existing runtime-wiring test still expected those definitions in `radial_fan.py`, so runs `49077495578` and `49077571567` failed on that stale source-location assertion. The test now follows the extracted pure module; run `49077620933` passed all 224 tests, compilation and GSettings schema validation.
