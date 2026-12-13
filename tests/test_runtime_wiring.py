@@ -48,6 +48,18 @@ class RuntimeWiringTests(unittest.TestCase):
         names = module_level_names(SRC / "layouts" / "parallax_gallery.py")
         self.assertIn("os", names)
 
+
+    def test_masonry_grid_separates_keyboard_focus_from_committed_selection(self):
+        source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
+        self.assertIn("Gtk.NoSelection(model=self.store)", source)
+        self.assertIn("self._focus = 0", source)
+        self.assertIn("self._selected = -1", source)
+        self.assertIn("card.set_focused(", source)
+        self.assertIn("card.set_selected(", source)
+        self.assertIn("def _on_key_pressed", source)
+        self.assertIn("def _commit_focus", source)
+        self.assertIn("self.emit(\"wallpaper-selected\", item.path)", source)
+
     def test_stacked_deck_reloads_cards_when_restoring_focus(self):
         source = (SRC / "layouts" / "stacked_deck.py").read_text(encoding="utf-8")
         restore = source.split("def restore_position", 1)[1].split(

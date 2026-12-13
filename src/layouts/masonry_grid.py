@@ -14,11 +14,12 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GObject
 
 from .base import WallLayout
-from widgets.skewed_card import SkewedCard
+from widgets.skewed_card import SkewedCard, natural_width
 from widgets.thumbnail_loader import ThumbnailLoader
 from widgets.gsk_utils import hide_scrollbars, register_css_once
 
 CELL_SKEW_DEG = -6.0
+CELL_STRIDE = natural_width(140, 180, CELL_SKEW_DEG) + 12
 _item_id_counter = itertools.count()
 
 _CSS = b"""
@@ -96,9 +97,12 @@ class MasonryGridLayout(WallLayout):
         factory.connect("bind", self._on_bind)
         factory.connect("unbind", self._on_unbind)
 
-        self.selection = Gtk.SingleSelection(model=self.store)
-        self.selection.set_autoselect(False)
-        self.selection.connect("selection-changed", self._on_selection_changed)
+        # GridView's native selection follows its keyboard cursor. Use
+        # NoSelection and keep focus/committed selection as separate indices,
+        # so browsing the grid never changes the wallpaper selected for use.
+        self.selection = Gtk.NoSelection(model=self.store)
+        self._focus = 0
+        self._selected = -1
 
         self.grid_view = Gtk.GridView(model=self.selection, factory=factory)
         self.grid_view.add_css_class("masonry-grid")
@@ -110,6 +114,10 @@ class MasonryGridLayout(WallLayout):
         # action consistent with the layout's single-click selection hint.
         self.grid_view.set_single_click_activate(True)
         self.grid_view.connect("activate", self._on_item_activated)
+        key_controller = Gtk.EventControllerKey()
+        key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        key_controller.connect("key-pressed", self._on_key_pressed)
+        self.grid_view.add_controller(key_controller)
 
         scroller = Gtk.ScrolledWindow()
         scroller.add_css_class("hide-scrollbar")
@@ -138,11 +146,10 @@ class MasonryGridLayout(WallLayout):
             )
 
     def get_position(self):
-        position = self.selection.get_selected()
-        return position if position < self.store.get_n_items() else None
+        return self._focus if self.store.get_n_items() else None
 
     def restore_position(self, index):
-        self.selection.set_selected(index)
+        self._set_focus(index)
 
     def on_activate(self):
         self.grid_view.grab_focus()
@@ -150,7 +157,11 @@ class MasonryGridLayout(WallLayout):
     def _apply_wallpapers(self, paths: list[str]):
         # A single model splice avoids rebuilding a widget for every path.
         items = [MasonryItem(path) for path in paths]
+        self._focus = 0
+        self._selected = -1
         self.store.splice(0, self.store.get_n_items(), items)
+        self._apply_live_state()
+
 
     def select_path(self, path: str) -> bool:
         """Restore the selected grid item when the saved path is still present."""
@@ -158,7 +169,7 @@ class MasonryGridLayout(WallLayout):
             position = self._paths.index(path)
         except ValueError:
             return False
-        self.selection.set_selected(position)
+        self._set_focus(position)
         self.grid_view.grab_focus()
         return True
 
@@ -181,7 +192,9 @@ class MasonryGridLayout(WallLayout):
         self._live_widgets[item.item_id] = card
         card.texture = item.texture
         card.set_accessible_name(item.path)
-        card.set_selected(self.selection.get_selected_item() is item)
+        card.set_selected(self._selected >= 0 and
+                          self.store.get_item(self._selected) is item)
+        card.set_focused(self.store.get_item(self._focus) is item)
 
         if item.texture is None:
             def on_ready(item_id, texture, item=item, card=card):
@@ -205,16 +218,70 @@ class MasonryGridLayout(WallLayout):
             card.set_accessible_name("Wallpaper thumbnail")
             card.set_selected(False)
 
-    def _on_item_activated(self, grid_view, position):
-        item = self.store.get_item(position)
-        if item is not None:
-            self.emit("wallpaper-selected", item.path)
+    def _column_count(self):
+        width = self.grid_view.get_width()
+        if width <= 0:
+            return 1
+        return max(1, min(6, width // CELL_STRIDE))
 
-    def _on_selection_changed(self, selection, position, n_items):
-        selected_item = selection.get_selected_item()
-        if selected_item is not None:
-            self.emit_focused_path(selected_item.path)
+    def _apply_live_state(self):
+        count = self.store.get_n_items()
+        focus_item = self.store.get_item(self._focus) if count else None
+        selected_item = (
+            self.store.get_item(self._selected)
+            if 0 <= self._selected < count else None
+        )
         for item_id, card in self._live_widgets.items():
-            card.set_selected(
-                selected_item is not None and selected_item.item_id == item_id
-            )
+            card.set_focused(focus_item is not None and focus_item.item_id == item_id)
+            card.set_selected(selected_item is not None and selected_item.item_id == item_id)
+
+    def _set_focus(self, position):
+        count = self.store.get_n_items()
+        if not count:
+            self._focus = 0
+            return
+        self._focus = max(0, min(count - 1, position))
+        self._apply_live_state()
+        item = self.store.get_item(self._focus)
+        self.emit_focused_path(item.path)
+        try:
+            self.grid_view.scroll_to(self._focus, Gtk.ListScrollFlags.FOCUS, None)
+        except (AttributeError, TypeError):
+            pass
+
+    def _commit_focus(self):
+        item = self.store.get_item(self._focus) if self.store.get_n_items() else None
+        if item is None:
+            return
+        self._selected = self._focus
+        self._apply_live_state()
+        self.emit_focused_path(item.path)
+        self.emit("wallpaper-selected", item.path)
+
+    def _on_key_pressed(self, controller, keyval, keycode, state):
+        count = self.store.get_n_items()
+        if keyval in (Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_Up, Gdk.KEY_Down):
+            if count:
+                columns = self._column_count()
+                delta = {
+                    Gdk.KEY_Left: -1,
+                    Gdk.KEY_Right: 1,
+                    Gdk.KEY_Up: -columns,
+                    Gdk.KEY_Down: columns,
+                }[keyval]
+                self._set_focus(self._focus + delta)
+            return True
+        if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            self._commit_focus()
+            return True
+        if keyval == Gdk.KEY_Home:
+            self._set_focus(0)
+            return True
+        if keyval == Gdk.KEY_End:
+            self._set_focus(count - 1)
+            return True
+        return False
+
+    def _on_item_activated(self, grid_view, position):
+        self._set_focus(position)
+        self._commit_focus()
