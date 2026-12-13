@@ -218,6 +218,7 @@ class MasonryGridLayout(WallLayout):
             card.texture = None
             card.set_accessible_name("Wallpaper thumbnail")
             card.set_selected(False)
+            card.set_focused(False)
 
     def _column_count(self):
         width = self.grid_view.get_width()

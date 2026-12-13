@@ -52,7 +52,7 @@ class RuntimeWiringTests(unittest.TestCase):
     def test_masonry_grid_separates_keyboard_focus_from_committed_selection(self):
         source = (SRC / "layouts" / "masonry_grid.py").read_text(encoding="utf-8")
         self.assertIn("Gtk.NoSelection(model=self.store)", source)
-        self.assertIn("self._focus = 0", source)
+        self.assertIn("self._focus = None", source)
         self.assertIn("self._selected = -1", source)
         self.assertIn("card.set_focused(", source)
         self.assertIn("card.set_selected(", source)
